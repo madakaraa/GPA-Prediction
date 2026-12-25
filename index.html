@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   />
   <style>
@@ -1182,9 +1182,72 @@
       .receipt-wrapper { filter: none !important; }
       .dash-grid { grid-template-columns: 1fr 1fr !important; }
     }
+
+    .extra-box{border:2.5px dashed var(--ink);border-radius:var(--r-md);padding:12px 14px;margin-bottom:20px}
+    .extra-box summary{font-family:var(--font-display);font-weight:700;cursor:pointer}
+    .extra-box textarea{margin:10px 0;resize:vertical}
+    .plan-row{display:flex;flex-wrap:wrap;gap:12px;font-weight:800}
+    .plan-row label{flex:1;min-width:150px}
+    .bubi-svg-wrap{cursor:pointer}
+    .bubi-svg-wrap.party{animation:party .8s cubic-bezier(.34,1.56,.64,1)}
+    @keyframes party{20%{transform:scale(1.15,.8)}55%{transform:translateY(-28px) rotate(200deg)}80%{transform:translateY(0) rotate(360deg) scale(1.1,.9)}100%{transform:rotate(360deg)}}
+    .burst{position:fixed;pointer-events:none;z-index:1300;font-size:1.4rem;animation:burst .9s ease-out forwards}
+    @keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(180deg) scale(.4);opacity:0}}
+    #buddy{position:fixed;left:10px;bottom:10px;z-index:900;pointer-events:none;transform:translateY(180%);visibility:hidden;transition:transform .45s cubic-bezier(.34,1.56,.64,1),visibility .45s}
+    #buddy.show{transform:none;visibility:visible}
+    #buddy-say{background:var(--white);border:var(--border);border-radius:16px;padding:8px 12px;font-family:var(--font-display);font-weight:600;max-width:220px}
+    #step-1-view:not(.hidden),#step-2-view:not(.hidden),#step-3-view:not(.hidden){animation:popIn .4s ease}
+    .step-pill.active .step-num{animation:party 1s ease}
+    @media print{#buddy,.extra-box{display:none!important}}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  </style>
+
+  <style>
+  /* TEMA BARU: TAMAN KAMPUS */
+  :root{--ink:#241B4B;--yellow:#FFD23F;--mint:#5BE39A;--blue:#5B6CFF;--coral:#FF5F8F;--lavender:#C9B6FF;--bg-paper:#F3F0FF;--cream-soft:#E9E3FF;
+    --font-display:'Baloo 2',ui-rounded,system-ui,sans-serif;--border:3px solid #241B4B;--shadow-md:0 8px 0 #241B4B;--shadow-lg:0 10px 0 #241B4B;--r-lg:32px}
+  body{background:linear-gradient(#6FCBFF,#BDEBFF 55%,#E9FBFF) fixed}
+  #scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+  .sun{position:absolute;right:5%;top:70px;width:110px;height:110px;border-radius:50%;background:#FFD23F;box-shadow:0 0 0 18px #ffd23f55,0 0 0 38px #ffd23f2b;animation:pulse 4s ease-in-out infinite}
+  .cloud{position:absolute;left:0;width:150px;height:46px;border-radius:50px;background:#fff;animation:drift 50s linear infinite}
+  .cloud::before{content:"";position:absolute;width:70px;height:70px;border-radius:50%;background:#fff;left:36px;top:-32px}
+  .hill{position:absolute;bottom:-190px;width:90vw;height:340px;border-radius:50%;background:#5BD68A;left:-15vw}
+  .hill+.hill{left:auto;right:-20vw;background:#35B873;bottom:-220px}
+  @keyframes drift{from{transform:translateX(-220px)}to{transform:translateX(110vw)}}
+  @keyframes pulse{50%{transform:scale(1.09)}}
+  @keyframes float{50%{transform:translateY(-10px)}}
+  .top-header{background:#fff;border:var(--border);border-radius:999px;padding:10px 14px;box-shadow:0 6px 0 var(--ink)}
+  @media(max-width:700px){.top-header{border-radius:24px}}
+  .btn,.sel-pill,.step-pill{border-radius:999px}
+  .step-pill.active{background:var(--coral);color:#fff}
+  .step-pill.active .step-num{color:var(--ink)}
+  .step-arrow{display:none}
+  .hero-setup{background:linear-gradient(135deg,#6C4BF6,#A45BFF 55%,#FF6FAE);color:#fff;overflow:hidden;min-height:310px}
+  .hero-setup h1{font-size:clamp(2.3rem,6vw,3.8rem);line-height:1;text-shadow:0 5px 0 var(--ink)}
+  .hero-setup .chip,.bubi-bubble{color:var(--ink)}
+  .hero-setup .bubi-svg-wrap{width:200px;height:200px}
+  .hero-setup::after{content:"✦  ★  ✦";position:absolute;top:14px;right:28px;color:#FFD23F;font-size:1.6rem;animation:float 3s ease-in-out infinite}
+  @media(min-width:860px){.setup-grid{grid-template-columns:1fr 1fr}.setup-grid>:first-child,.setup-grid>:last-child{grid-column:1/-1}}
+  .setup-grid>.card{border-top-width:16px;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+  .setup-grid>.card:hover{transform:translateY(-6px)}
+  .setup-grid>:nth-child(1){border-top-color:#5B6CFF}.setup-grid>:nth-child(2){border-top-color:#FF5F8F}
+  .setup-grid>:nth-child(3){border-top-color:#35B873}.setup-grid>:nth-child(4){border-top-color:#FFB020}
+  .setup-grid>:nth-child(5){border-top-color:#A45BFF}
+  .mode-card.selected{background:linear-gradient(135deg,#5B6CFF,#8A5BFF)}
+  .mode-card.selected .mode-card-icon{animation:float 1.6s ease-in-out infinite}
+  .add-form{background:#FFF3C4}
+  .course-row{border-radius:24px;border-left-width:12px}
+  #btn-to-step2,#btn-calculate-now{font-size:1.25rem;padding:16px 36px;animation:float 2.2s ease-in-out infinite}
+  .step2-header{background:#fff;border:var(--border);border-radius:24px;padding:12px 18px}
+  .setup-cta>span{background:#fff;padding:4px 14px;border-radius:99px}
+  .big-ip{font-size:clamp(4.5rem,12vw,7rem);color:var(--ink);text-shadow:0 6px 0 #fff}
+  @media print{#scene{display:none}body{background:#fff}}
   </style>
 </head>
 <body>
+  <div id="scene" aria-hidden="true"><div class="sun"></div>
+    <div class="cloud" style="top:12%"></div><div class="cloud" style="top:38%;animation-delay:-22s;scale:.7"></div><div class="cloud" style="top:64%;animation-delay:-38s;scale:1.2"></div>
+    <div class="hill"></div><div class="hill"></div></div>
   <canvas id="confetti-canvas"></canvas>
 
   <div class="container">
@@ -1206,6 +1269,9 @@
 
       <div class="header-actions">
         <button type="button" class="btn btn-sm btn-lavender" data-open-weights>⚙️ Bobot Nilai</button>
+        <button type="button" class="btn btn-sm" id="backup-save">💾 Cadangkan</button>
+        <button type="button" class="btn btn-sm" id="backup-load">📂 Pulihkan</button>
+        <input type="file" id="backup-file" accept=".json" class="hidden">
         <button type="button" class="btn btn-sm btn-coral" data-open-reset-all>🔄 Reset Data</button>
       </div>
     </header>
@@ -1419,6 +1485,10 @@
           </div>
         </form>
 
+        <details class="extra-box"><summary>📝 Tambah banyak matkul sekaligus</summary>
+          <textarea id="bulk-text" class="comic-input" rows="4" placeholder="Satu baris satu matkul: Nama, SKS, Nilai&#10;Basis Data, 3, A&#10;Statistika, 2, B+"></textarea>
+          <button type="button" class="btn btn-sm btn-mint" id="bulk-add">Tambahkan semua</button>
+        </details>
         <!-- Daftar Mata Kuliah -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap;">
           <h3 class="field-label" style="margin: 0;" id="step2-list-title">📋 Daftar Mata Kuliah (Semester 1)</h3>
@@ -1495,6 +1565,14 @@
         </div>
       </div>
 
+      <div class="card" style="margin-bottom:20px">
+        <div class="section-title">🔮 Perencana IPK</div>
+        <div class="plan-row">
+          <label>Target IPK <input type="number" id="plan-ipk" class="comic-input" min="0" max="4" step="0.01" value="3.50"></label>
+          <label>SKS semester depan <input type="number" id="plan-sks" class="comic-input" min="1" max="30" value="20"></label>
+        </div>
+        <p id="plan-out" class="quota-status" aria-live="polite"></p>
+      </div>
       <div class="dash-grid">
         <!-- Kolom Kiri -->
         <div class="col-stack">
@@ -1602,6 +1680,7 @@
     <button type="button" id="toast-action-btn" class="hidden">Urungkan</button>
   </div>
 
+  <div id="buddy" aria-live="polite"><div id="buddy-say"></div><div class="bubi-svg-wrap small" id="buddy-owl"></div></div>
   <script>
     (function () {
       "use strict";
@@ -2083,6 +2162,10 @@
 
       function syncSemestersFromSetup() {
         const desiredCount = state.mode === "multi" ? state.semCount : 1;
+        if (state.mode === "multi" && state.semesters.length === desiredCount && state.semesters[0].num === state.startSem) {
+          state.semesters.forEach((s) => { if (!s.courses.length) s.targetSks = state.defaultTargetSks; });
+          saveState(); return;
+        }
         const oldByNum = new Map();
         state.semesters.forEach((s) => oldByNum.set(s.num, s));
 
@@ -2093,7 +2176,7 @@
             const ex = oldByNum.get(num);
             nextSemesters.push({
               num,
-              targetSks: ex.targetSks || state.defaultTargetSks,
+              targetSks: (ex.courses || []).length ? (ex.targetSks || state.defaultTargetSks) : state.defaultTargetSks,
               courses: Array.isArray(ex.courses) ? ex.courses : [],
             });
           } else {
@@ -2178,7 +2261,14 @@
               del.title = `Hapus Semester ${s.num}`;
               del.addEventListener("click", (ev) => {
                 ev.stopPropagation();
+                const backup = state.semesters.slice();
+                const oldStart = state.startSem;
                 state.semesters.splice(idx, 1);
+                state.startSem = state.semesters[0].num;
+                showToast(`Semester ${s.num} dihapus.`, "Urungkan", () => {
+                  state.semesters = backup; state.startSem = oldStart; state.semCount = backup.length;
+                  saveState(); renderStep2();
+                });
                 state.semCount = state.semesters.length;
                 if (activeSemIdx >= state.semesters.length) activeSemIdx = state.semesters.length - 1;
                 saveState();
@@ -2514,7 +2604,7 @@
         lastMood = mood;
 
         // Target Tip
-        document.getElementById("dash-target-input").value = Number(state.targetIp).toFixed(2);
+        const ti = document.getElementById("dash-target-input"); if (document.activeElement !== ti) ti.value = Number(state.targetIp).toFixed(2);
         const goal = Math.max(0, Math.min(4, parseFloat(state.targetIp) || 3.5));
         const tipEl = document.getElementById("target-tip-text");
         if (stats.totalSks === 0) {
@@ -2526,7 +2616,8 @@
           } else {
             const diffBtoA = Math.max(0.25, (state.weights["A"] ?? 4) - (state.weights["B"] ?? 3));
             const sksNeeded = Math.ceil(diffMutu / diffBtoA);
-            tipEl.textContent = `Butuh tambahan +${diffMutu.toFixed(2)} mutu lagi — kira-kira naikkan ${sksNeeded} SKS dari B ke A.`;
+            const cukup = sksNeeded <= stats.distSks.B;
+            tipEl.textContent = `Butuh tambahan +${diffMutu.toFixed(2)} mutu lagi — ${cukup ? `naikkan sekitar ${sksNeeded} SKS dari B ke A.` : "nilai B yang ada belum cukup, coba hitung di Perencana IPK di bawah."}`;
           }
         }
 
@@ -2761,6 +2852,125 @@
             },
           });
         });
+      });
+
+
+      /* ===== ANIMASI INTERAKTIF & FITUR TAMBAHAN ===== */
+      const $ = (id) => document.getElementById(id);
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function burst(x, y) {
+        if (calm) return;
+        for (let i = 0; i < 10; i++) {
+          const s = document.createElement("span");
+          s.className = "burst"; s.textContent = ["⭐", "💜", "✨", "📚"][i % 4];
+          s.style.left = x + "px"; s.style.top = y + "px";
+          s.style.setProperty("--x", Math.cos(i * 0.63) * 90 + "px");
+          s.style.setProperty("--y", Math.sin(i * 0.63) * 90 + "px");
+          document.body.appendChild(s);
+          setTimeout(() => s.remove(), 900);
+        }
+      }
+      const QUOTES = ["Hehe, geli!", "Semangat kuliahnya!", "Jangan lupa istirahat ya.", "Satu matkul demi satu matkul!", "Huu-huu! Kamu pasti bisa."];
+      let buddyTimer;
+      function buddySay(text, mood) {
+        $("buddy-owl").innerHTML = buildBubiSvg(mood);
+        $("buddy-owl").parentElement.className = "show mood-" + mood;
+        $("buddy-say").textContent = text;
+        clearTimeout(buddyTimer);
+        buddyTimer = setTimeout(() => $("buddy").classList.remove("show"), 2600);
+      }
+      document.addEventListener("click", (e) => {
+        const owl = e.target.closest(".bubi-svg-wrap");
+        if (!owl) return;
+        owl.classList.remove("party"); void owl.offsetWidth; owl.classList.add("party");
+        burst(e.clientX, e.clientY);
+        const bubble = owl.parentElement.querySelector(".bubi-bubble");
+        if (bubble) bubble.textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+      });
+      // Mata Bibot mengikuti kursor
+      document.addEventListener("pointermove", (e) => {
+        if (calm) return;
+        document.querySelectorAll(".bubi-svg").forEach((svg) => {
+          const r = svg.getBoundingClientRect();
+          if (!r.width) return;
+          const dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
+          const d = Math.hypot(dx, dy) || 1;
+          svg.querySelectorAll("circle").forEach((c) => {
+            const cy = +c.getAttribute("cy");
+            if (+c.getAttribute("r") < 8 && cy >= 79 && cy <= 84)
+              c.setAttribute("transform", `translate(${(dx / d) * 4} ${(dy / d) * 4})`);
+          });
+        });
+      });
+      $("add-course-form").addEventListener("submit", () => {
+        const good = formGrade === "A" || formGrade === "B+";
+        const low = formGrade === "D" || formGrade === "E";
+        setTimeout(() => buddySay(good ? `Wih, dapat ${formGrade}!` : low ? "Tenang, masih bisa diperbaiki." : "Sip, sudah dicatat!", good ? "great" : low ? "mid" : "good"), 0);
+      });
+
+      $("bulk-add").addEventListener("click", () => {
+        const sem = state.semesters[activeSemIdx], failed = [];
+        let added = 0;
+        $("bulk-text").value.split("\n").filter((l) => l.trim()).forEach((line) => {
+          const m = line.trim().match(/^(.+?)\s*[,;\t]\s*([1-9]|10)\s*[,;\t]\s*(A|B\+|B|C\+|C|D|E)$/i);
+          if (!m) return failed.push(line);
+          sem.courses.push({ id: nextCourseId++, name: m[1], sks: +m[2], grade: m[3].toUpperCase() });
+          added++;
+        });
+        $("bulk-text").value = failed.join("\n");
+        saveState(); renderStep2();
+        showToast(`${added} matkul ditambahkan.` + (failed.length ? ` ${failed.length} baris belum sesuai format.` : ""));
+      });
+
+      function renderPlan() {
+        const t = parseFloat($("plan-ipk").value), n = parseInt($("plan-sks").value, 10);
+        const c = calcCumulativeStats();
+        if (!(t >= 0 && t <= 4) || !(n > 0)) { $("plan-out").textContent = "Isi target 0–4 dan jumlah SKS."; return; }
+        const need = (t * (c.totalSks + n) - c.totalMutu) / n;
+        const max = Math.max(...Object.values(state.weights).map(Number));
+        $("plan-out").textContent = need > max
+          ? `Belum terkejar dalam satu semester. IPK tertinggi yang bisa dicapai: ${((c.totalMutu + max * n) / (c.totalSks + n)).toFixed(2)}.`
+          : need <= 0 ? "Aman, target tetap tercapai berapa pun IP semester depan."
+          : `IP semester depan minimal ${(Math.ceil(need * 100 - 1e-6) / 100).toFixed(2)} agar IPK jadi ${t.toFixed(2)}.`;
+      }
+      $("plan-ipk").addEventListener("input", renderPlan);
+      $("plan-sks").addEventListener("input", renderPlan);
+      const baseRender3 = renderStep3;
+      renderStep3 = function () { baseRender3(); renderPlan(); };
+
+      $("backup-save").addEventListener("click", () => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: "application/json" }));
+        a.download = "cadangan-ipk.json"; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      $("backup-load").addEventListener("click", () => $("backup-file").click());
+      $("backup-file").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        try {
+          const d = JSON.parse(await file.text());
+          if (!d.semesters.length) throw 0;
+          let id = 1;
+          const num = (v, def) => (Number.isFinite(+v) ? +v : def);
+          const next = Object.assign(makeFreshState(), {
+            mode: d.mode === "multi" ? "multi" : "single",
+            startSem: num(d.startSem, 1), semCount: num(d.semCount, 3),
+            defaultTargetSks: num(d.defaultTargetSks, 22), targetIp: num(d.targetIp, 3.5),
+            priorEnabled: !!d.priorEnabled, priorGpa: num(d.priorGpa, 0), priorSks: num(d.priorSks, 0),
+            semesters: d.semesters.map((s) => ({ num: num(s.num, 1), targetSks: num(s.targetSks, 22),
+              courses: s.courses.filter((c) => GRADES.includes(c.grade)).map((c) => ({ id: id++, name: String(c.name), sks: num(c.sks, 1), grade: c.grade })) })),
+          });
+          GRADES.forEach((g) => { next.weights[g] = num(d.weights && d.weights[g], next.weights[g]); });
+          openConfirm({ icon: "📂", title: "Pulihkan cadangan?", desc: "Data yang sekarang akan diganti dengan isi file.", onOk: () => {
+            state = next; nextCourseId = id; activeSemIdx = 0; dashView = "sem-0";
+            saveState(); updateFooterWeightsText(); goToStep(1); showToast("Cadangan dipulihkan.");
+          } });
+        } catch (err) { showToast("File cadangan tidak bisa dibaca."); }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
       });
 
       /* =====================================================================
