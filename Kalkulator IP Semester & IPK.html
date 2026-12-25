@@ -1,0 +1,2801 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator IP Semester & IPK — Simulasi Umum</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS — NEO-BRUTALIST CARTOON / KOMIK BUKU CATATAN KULIAH
+       ===================================================================== */
+    :root {
+      --bg-paper: #FFF9EC;
+      --bg-dot: #E6DAC0;
+      --ink: #1E1B2E;
+      --white: #FFFFFF;
+
+      --yellow: #FFD93D;
+      --blue: #4D96FF;
+      --mint: #6BCB77;
+      --coral: #FF6B6B;
+      --lavender: #B8A1FF;
+      --amber: #FF9F43;
+      --cream-soft: #F6EFE0;
+
+      /* Warna per huruf nilai */
+      --g-A: #6BCB77;
+      --g-Bp: #9BE7A4;
+      --g-B: #4D96FF;
+      --g-Cp: #FFD93D;
+      --g-C: #FF9F43;
+      --g-D: #FF9F9F;
+      --g-E: #FF6B6B;
+
+      --border: 3px solid var(--ink);
+      --border-sm: 2.5px solid var(--ink);
+      --shadow-sm: 3px 3px 0px var(--ink);
+      --shadow-md: 5px 5px 0px var(--ink);
+      --shadow-lg: 7px 7px 0px var(--ink);
+
+      --r-sm: 12px;
+      --r-md: 18px;
+      --r-lg: 24px;
+
+      --font-display: 'Fredoka', ui-rounded, 'Comic Sans MS', system-ui, sans-serif;
+      --font-body: 'Nunito', ui-rounded, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(var(--bg-dot) 1.8px, transparent 1.8px);
+      background-size: 22px 22px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1200;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 14px 64px;
+    }
+
+    @media (min-width: 768px) {
+      .container { padding: 22px 24px 80px; }
+    }
+
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       KOMPONEN DASAR NEO-BRUTALIST
+       ===================================================================== */
+    .card {
+      background: var(--white);
+      border: var(--border);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+      position: relative;
+    }
+    @media (min-width: 768px) { .card { padding: 26px; } }
+
+    .btn {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: var(--white);
+      border: var(--border);
+      border-radius: var(--r-sm);
+      box-shadow: var(--shadow-md);
+      padding: 10px 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.15s ease;
+      user-select: none;
+      text-decoration: none;
+    }
+    .btn:hover {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: 6.5px 6.5px 0px var(--ink);
+    }
+    .btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+    .btn:focus-visible {
+      outline: 3px dashed var(--ink);
+      outline-offset: 3px;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      border: var(--border-sm);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-sm:hover { box-shadow: 4px 4px 0px var(--ink); }
+    .btn-sm:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px var(--ink); }
+
+    .btn-lg {
+      padding: 14px 26px;
+      font-size: 1.08rem;
+      border-radius: var(--r-md);
+    }
+
+    .btn-yellow { background: var(--yellow); }
+    .btn-mint { background: var(--mint); }
+    .btn-blue { background: var(--blue); color: var(--white); }
+    .btn-coral { background: var(--coral); color: var(--white); }
+    .btn-lavender { background: var(--lavender); }
+
+    .chip {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: var(--border-sm);
+      box-shadow: 2px 2px 0px var(--ink);
+      background: var(--white);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .shake { animation: shakeBtn 0.42s ease-in-out; }
+    @keyframes shakeBtn {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px) rotate(-1deg); }
+      40% { transform: translateX(7px) rotate(1deg); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .pop-in { animation: popIn 0.34s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.93) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* =====================================================================
+       HEADER ATAS & STEPPER WIZARD
+       ===================================================================== */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .wizard-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: var(--border-sm);
+      background: var(--white);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.14s ease, background-color 0.2s ease, box-shadow 0.14s ease;
+    }
+    .step-pill:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0px var(--ink); }
+    .step-pill.active {
+      background: var(--yellow);
+      transform: scale(1.03);
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+    .step-pill.done { background: var(--mint); }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 2px solid var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .step-arrow {
+      font-family: var(--font-display);
+      font-weight: 700;
+      opacity: 0.55;
+    }
+
+    /* =====================================================================
+       RESUME BANNER (STEP 1)
+       ===================================================================== */
+    .resume-banner {
+      background: var(--lavender);
+      border: var(--border);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-md);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .resume-text {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .resume-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* =====================================================================
+       MASKOT BUBI (SVG REAKTIF) & SPEECH BUBBLE
+       ===================================================================== */
+    .bubi-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .bubi-bubble {
+      background: var(--white);
+      border: var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-sm);
+      padding: 11px 16px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.93rem;
+      text-align: center;
+      max-width: 310px;
+      position: relative;
+      line-height: 1.35;
+    }
+    .bubi-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-top: 12px solid var(--ink);
+    }
+    .bubi-bubble::before {
+      content: "";
+      position: absolute;
+      bottom: -7.5px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 9px solid var(--white);
+      z-index: 1;
+    }
+    .bubi-svg-wrap { width: 136px; height: 136px; display: flex; align-items: center; justify-content: center; }
+    .bubi-svg-wrap.small { width: 96px; height: 96px; }
+    .bubi-svg { width: 100%; height: 100%; overflow: visible; }
+
+    .mood-welcome .bubi-svg, .mood-good .bubi-svg, .mood-empty .bubi-svg {
+      animation: owlBob 2.8s ease-in-out infinite;
+    }
+    .mood-great .bubi-svg {
+      animation: owlJump 0.78s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+    }
+    .mood-mid .bubi-svg { animation: owlThink 2.8s ease-in-out infinite; }
+    .mood-low .bubi-svg { animation: owlShake 0.45s ease-in-out infinite; }
+
+    @keyframes owlBob {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    @keyframes owlJump {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      35% { transform: translateY(-13px) scale(0.96, 1.05); }
+      60% { transform: translateY(0) scale(1.06, 0.94); }
+    }
+    @keyframes owlThink {
+      0%, 100% { transform: rotate(0deg); }
+      40% { transform: rotate(-5deg) translateY(-3px); }
+      80% { transform: rotate(2deg); }
+    }
+    @keyframes owlShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px) rotate(-2deg); }
+      75% { transform: translateX(3px) rotate(2deg); }
+    }
+    .bubi-wing-wave {
+      transform-origin: 118px 104px;
+      animation: wingWave 1.8s ease-in-out infinite;
+    }
+    @keyframes wingWave {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-20deg); }
+    }
+    .bubi-blink {
+      transform-origin: center 82px;
+      animation: owlBlink 4.2s infinite;
+    }
+    @keyframes owlBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+    .sweat-drop { animation: sweatFall 1.6s ease-in infinite; }
+    @keyframes sweatFall {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(13px); opacity: 0; }
+    }
+
+    /* =====================================================================
+       STEP 1: SETUP SEMESTER
+       ===================================================================== */
+    .hero-setup {
+      background: var(--yellow);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    @media (min-width: 780px) {
+      .hero-setup { grid-template-columns: 1.35fr 0.9fr; padding: 28px 34px; }
+    }
+    .hero-setup h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 4.6vw, 2.75rem);
+      line-height: 1.08;
+      margin: 0 0 10px;
+      text-shadow: 2px 2px 0px var(--white);
+    }
+    .hero-setup p { font-size: 1rem; font-weight: 700; margin: 0; max-width: 540px; }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .field-label {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.12rem;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .field-hint {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #4A4458;
+      margin: -4px 0 12px;
+    }
+
+    .mode-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 640px) { .mode-cards { grid-template-columns: 1fr 1fr; } }
+
+    .mode-card {
+      text-align: left;
+      background: var(--bg-paper);
+      border: var(--border);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-sm);
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.18s ease;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .mode-card:hover { transform: translate(-1.5px, -1.5px); box-shadow: 5px 5px 0px var(--ink); }
+    .mode-card.selected {
+      background: var(--blue);
+      color: var(--white);
+      box-shadow: 5px 5px 0px var(--ink);
+    }
+    .mode-card-icon { font-size: 1.9rem; line-height: 1; flex-shrink: 0; }
+    .mode-card-title { font-family: var(--font-display); font-weight: 700; font-size: 1.08rem; margin-bottom: 3px; }
+    .mode-card-desc { font-size: 0.85rem; font-weight: 600; opacity: 0.92; }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+    .sel-pill {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 9px 15px;
+      border-radius: var(--r-sm);
+      border: var(--border-sm);
+      background: var(--bg-paper);
+      color: var(--ink);
+      box-shadow: 2.5px 2.5px 0px var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .sel-pill:hover { transform: translateY(-2px); background: var(--white); }
+    .sel-pill.selected {
+      background: var(--yellow);
+      box-shadow: 3.5px 3.5px 0px var(--ink);
+      transform: translate(-1px, -1px);
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: var(--border-sm);
+      border-radius: 12px;
+      background: var(--white);
+      box-shadow: 2px 2px 0px var(--ink);
+      overflow: hidden;
+    }
+    .stepper button {
+      width: 34px;
+      height: 36px;
+      border: none;
+      background: var(--cream-soft);
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .stepper button:hover { background: var(--yellow); }
+    .stepper button:first-child { border-right: 2px solid var(--ink); }
+    .stepper button:last-child { border-left: 2px solid var(--ink); }
+    .stepper input {
+      width: 50px;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--ink);
+      padding: 4px 2px;
+      -moz-appearance: textfield;
+    }
+    .stepper input::-webkit-outer-spin-button,
+    .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .stepper input:focus { outline: none; background: #FFF8D6; }
+
+    .preview-strip { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .slider-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .comic-range {
+      flex: 1;
+      min-width: 180px;
+      accent-color: var(--blue);
+      cursor: pointer;
+      height: 10px;
+    }
+
+    .prior-card.highlighted { background: #FFF9E6; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .switch { position: relative; display: inline-block; width: 58px; height: 32px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #E2DCD0;
+      border: var(--border-sm);
+      border-radius: 999px;
+      transition: 0.22s;
+      cursor: pointer;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 4px;
+      top: 3.5px;
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      transition: 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .switch input:checked + .slider { background: var(--mint); }
+    .switch input:checked + .slider::before { transform: translateX(25px); }
+
+    .prior-inputs {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 520px) { .prior-inputs { grid-template-columns: 1fr 1fr; } }
+
+    .input-group label {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 5px;
+    }
+    .comic-input {
+      width: 100%;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--ink);
+      background: var(--bg-paper);
+      border: var(--border-sm);
+      border-radius: var(--r-sm);
+      padding: 10px 14px;
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+    .comic-input:focus {
+      outline: none;
+      background: var(--white);
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+
+    .setup-cta { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 8px; }
+
+    /* =====================================================================
+       STEP 2: INPUT MANUAL MATA KULIAH
+       ===================================================================== */
+    .step2-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .step2-header h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 0; }
+
+    .sem-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: flex-end;
+      margin-bottom: -3px;
+      padding: 0 6px;
+      position: relative;
+      z-index: 2;
+    }
+    .sem-tab {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 9px 14px;
+      background: var(--cream-soft);
+      border: var(--border);
+      border-radius: 14px 14px 0 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sem-tab.active {
+      background: var(--white);
+      border-bottom-color: var(--white);
+      padding-bottom: 11px;
+    }
+    .sem-tab-badge {
+      font-size: 0.74rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--yellow);
+      font-weight: 700;
+    }
+    .sem-tab-del {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.8px solid var(--ink);
+      background: var(--white);
+      font-size: 0.8rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .sem-tab-del:hover { background: var(--coral); color: var(--white); }
+    .sem-tab-add { background: var(--mint); border-radius: 12px 12px 0 0; }
+
+    .quota-card {
+      background: var(--bg-paper);
+      border: var(--border-sm);
+      border-radius: var(--r-md);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .quota-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .quota-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .target-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-display);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .target-inline input {
+      width: 54px;
+      padding: 3px 6px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      text-align: center;
+      background: var(--white);
+    }
+    .progress-track {
+      width: 100%;
+      height: 22px;
+      background: var(--white);
+      border: var(--border-sm);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--mint);
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.28),
+        rgba(255, 255, 255, 0.28) 10px,
+        transparent 10px,
+        transparent 20px
+      );
+      border-right: 2.5px solid var(--ink);
+      transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease;
+    }
+    .quota-status {
+      margin-top: 7px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .add-form {
+      background: #FFF8D6;
+      border: var(--border);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+      margin-bottom: 20px;
+      display: grid;
+      gap: 14px;
+    }
+    .add-form-title { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; margin: 0; }
+    .sks-picker { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .grade-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (min-width: 640px) { .grade-chips { grid-template-columns: repeat(7, 1fr); } }
+    .grade-chip-btn {
+      font-family: var(--font-display);
+      border: var(--border-sm);
+      border-radius: 12px;
+      padding: 8px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      background: var(--white);
+      color: var(--ink);
+      box-shadow: 2px 2px 0px var(--ink);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .grade-chip-btn:hover { transform: translateY(-2px); }
+    .grade-chip-btn.selected {
+      transform: translate(-1px, -2px) scale(1.04);
+      box-shadow: 4px 4px 0px var(--ink);
+      outline: 2.5px solid var(--ink);
+      outline-offset: 1px;
+    }
+    .grade-chip-letter { font-weight: 700; font-size: 1.02rem; line-height: 1.1; }
+    .grade-chip-weight { font-size: 0.72rem; font-weight: 700; opacity: 0.85; }
+
+    .course-list { display: flex; flex-direction: column; gap: 10px; }
+    .course-row {
+      background: var(--white);
+      border: var(--border-sm);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-sm);
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 10px;
+      align-items: center;
+    }
+    @media (min-width: 780px) {
+      .course-row { grid-template-columns: minmax(200px, 1.8fr) 70px auto 76px 40px; }
+    }
+    .course-name-wrap { grid-column: 1 / -1; }
+    @media (min-width: 780px) { .course-name-wrap { grid-column: auto; } }
+
+    .course-name-inline {
+      width: 100%;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--ink);
+      background: var(--bg-paper);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+    .course-name-inline:focus { outline: none; background: var(--white); }
+
+    .grade-select {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 6px 9px;
+      cursor: pointer;
+      color: var(--ink);
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+    .mutu-badge {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 5px 8px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .btn-del-row {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 2px solid var(--ink);
+      background: var(--white);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 2px 2px 0px var(--ink);
+      font-size: 0.95rem;
+    }
+    .btn-del-row:hover { background: var(--coral); color: var(--white); }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 18px;
+      background: var(--bg-paper);
+      border: 2.5px dashed var(--ink);
+      border-radius: var(--r-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .empty-state h3 { font-family: var(--font-display); margin: 4px 0 2px; font-size: 1.18rem; }
+    .empty-state p { margin: 0 0 10px; font-size: 0.92rem; font-weight: 600; color: #4A4458; max-width: 440px; }
+
+    .step-footer-bar {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--white);
+      border: var(--border);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* =====================================================================
+       STEP 3: DASHBOARD HASIL SIMULASI
+       ===================================================================== */
+    .dash-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .dash-topbar-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .switcher-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+
+    .hero-result {
+      background: var(--mint);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 20px;
+      transition: background-color 0.3s ease;
+    }
+    @media (min-width: 820px) {
+      .hero-result { grid-template-columns: 1.45fr 0.85fr; padding: 26px 32px; }
+    }
+    .result-kicker {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .big-ip {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(3rem, 7vw, 4.4rem);
+      line-height: 1;
+      text-shadow: 3px 3px 0px var(--white);
+      margin-bottom: 14px;
+    }
+    .stat-chips-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .stat-mini {
+      background: var(--white);
+      border: var(--border-sm);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      padding: 8px 14px;
+      min-width: 105px;
+    }
+    .stat-mini-label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #555; }
+    .stat-mini-val { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; line-height: 1.2; }
+
+    .target-tip {
+      background: rgba(255, 255, 255, 0.92);
+      border: var(--border-sm);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .target-tip-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .target-pill-btn {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--bg-paper);
+      cursor: pointer;
+    }
+    .target-pill-btn.active { background: var(--yellow); }
+    .target-input-sm {
+      width: 62px;
+      padding: 3px 6px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-align: center;
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    @media (min-width: 920px) {
+      .dash-grid { grid-template-columns: 1.15fr 0.95fr; align-items: start; }
+    }
+    .col-stack { display: flex; flex-direction: column; gap: 20px; }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 1.22rem;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bar-chart {
+      height: 210px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      padding: 24px 8px 6px;
+      background: var(--bg-paper);
+      border: var(--border-sm);
+      border-radius: var(--r-md);
+    }
+    .bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+    .bar-num { font-family: var(--font-display); font-weight: 700; font-size: 0.88rem; margin-bottom: 4px; }
+    .bar-rect {
+      width: 100%;
+      max-width: 40px;
+      min-height: 6px;
+      border: var(--border-sm);
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      transition: height 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+    .bar-rect:hover { filter: brightness(1.08); }
+    .bar-lbl {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-top: 6px;
+      padding: 1px 6px;
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 7px;
+    }
+    .chart-tip { margin-top: 8px; font-size: 0.83rem; font-weight: 700; color: #4A4458; text-align: center; min-height: 1.4em; }
+
+    /* Receipt Sawtooth */
+    .receipt-wrapper { filter: drop-shadow(5px 5px 0px var(--ink)); }
+    .receipt {
+      background: #FFFEFA;
+      border-left: var(--border);
+      border-right: var(--border);
+      padding: 20px 18px;
+      font-family: 'Courier New', Courier, monospace;
+    }
+    .receipt-saw-top, .receipt-saw-bottom {
+      height: 14px;
+      width: 100%;
+      background-repeat: repeat-x;
+      background-size: 20px 14px;
+    }
+    .receipt-saw-top {
+      background-image: linear-gradient(135deg, transparent 50%, #1E1B2E 50%),
+                        linear-gradient(225deg, transparent 50%, #1E1B2E 50%);
+      background-position: 0 0, 10px 0;
+      margin-bottom: -1px;
+    }
+    .receipt-saw-bottom {
+      background-image: linear-gradient(45deg, transparent 50%, #1E1B2E 50%),
+                        linear-gradient(315deg, transparent 50%, #1E1B2E 50%);
+      background-position: 0 0, 10px 0;
+      margin-top: -1px;
+    }
+    .receipt-head { text-align: center; border-bottom: 2px dashed var(--ink); padding-bottom: 10px; margin-bottom: 10px; }
+    .receipt-head h3 { font-family: var(--font-display); font-size: 1.15rem; margin: 0; }
+    .receipt-head p { font-size: 0.78rem; margin: 2px 0 0; font-weight: 700; }
+    .receipt-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-bottom: 10px; }
+    .receipt-table th { text-align: left; padding: 4px 2px; border-bottom: 1.5px dashed var(--ink); font-weight: 800; }
+    .receipt-table td { padding: 5px 2px; vertical-align: top; border-bottom: 1px dotted #C8C0AE; font-weight: 700; }
+    .receipt-table .r { text-align: right; }
+    .receipt-table .c { text-align: center; }
+    .receipt-formula {
+      background: var(--yellow);
+      border: 2.5px dashed var(--ink);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-top: 10px;
+    }
+
+    .overview-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .overview-table th, .overview-table td { padding: 10px 8px; border-bottom: 2px solid #EAE2CE; text-align: left; font-weight: 700; }
+    .overview-table th { font-family: var(--font-display); background: var(--cream-soft); border-bottom: 2.5px solid var(--ink); }
+    .overview-table tr.clickable:hover { background: #FFF8D6; cursor: pointer; }
+
+    /* =====================================================================
+       MODAL & TOAST
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 27, 46, 0.52);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal-box {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--white);
+      border: var(--border);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 22px;
+      transform: scale(0.92) translateY(12px);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .modal-backdrop.open .modal-box { transform: scale(1) translateY(0); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .modal-head h3 { font-family: var(--font-display); font-size: 1.3rem; margin: 0; }
+    .weights-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 10px; margin: 14px 0; }
+    .weight-item {
+      background: var(--bg-paper);
+      border: var(--border-sm);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .weight-tag { font-family: var(--font-display); font-weight: 700; padding: 2px 12px; border-radius: 999px; border: 2px solid var(--ink); }
+    .weight-input {
+      width: 72px;
+      text-align: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.96rem;
+      padding: 5px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: var(--white);
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--ink);
+      color: var(--white);
+      border: 3px solid var(--yellow);
+      border-radius: var(--r-md);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.92rem;
+      z-index: 1100;
+      transform: translateY(120px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
+      max-width: calc(100vw - 36px);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .toast button {
+      background: var(--yellow);
+      color: var(--ink);
+      border: 2px solid var(--white);
+      border-radius: 8px;
+      padding: 4px 11px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .footer-note {
+      margin-top: 26px;
+      background: var(--white);
+      border: 2.5px dashed var(--ink);
+      border-radius: var(--r-md);
+      padding: 14px 18px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #4A4458;
+      text-align: center;
+      line-height: 1.55;
+    }
+
+    @media print {
+      body { background: #FFFFFF !important; background-image: none !important; }
+      .top-header, .dash-topbar, .switcher-pills, .target-tip,
+      .btn-del-row, .toast, .modal-backdrop, #confetti-canvas, .no-print { display: none !important; }
+      .container { max-width: 100%; padding: 0; }
+      .card { box-shadow: none !important; border: 2px solid #000 !important; break-inside: avoid; }
+      .receipt-wrapper { filter: none !important; }
+      .dash-grid { grid-template-columns: 1fr 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <!-- ==================== HEADER: STEPPER + SETTINGS ==================== -->
+    <header class="top-header">
+      <nav class="wizard-nav" aria-label="Langkah simulasi">
+        <button type="button" class="step-pill active" id="nav-step-1" data-step="1">
+          <span class="step-num">1</span> Setup Semester
+        </button>
+        <span class="step-arrow" aria-hidden="true">→</span>
+        <button type="button" class="step-pill" id="nav-step-2" data-step="2">
+          <span class="step-num">2</span> Input Matkul
+        </button>
+        <span class="step-arrow" aria-hidden="true">→</span>
+        <button type="button" class="step-pill" id="nav-step-3" data-step="3">
+          <span class="step-num">3</span> Hasil Simulasi
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-sm btn-lavender" data-open-weights>⚙️ Bobot Nilai</button>
+        <button type="button" class="btn btn-sm btn-coral" data-open-reset-all>🔄 Reset Data</button>
+      </div>
+    </header>
+
+    <!-- =================================================================
+         STEP 1: SETUP SEMESTER
+         ================================================================= -->
+    <section id="step-1-view">
+      <div class="resume-banner hidden" id="resume-banner">
+        <div class="resume-text">
+          <span>💾</span>
+          <span id="resume-banner-text">Ada simulasi tersimpan!</span>
+        </div>
+        <div class="resume-actions">
+          <button type="button" class="btn btn-sm btn-mint" id="btn-resume-go">Lanjutkan →</button>
+          <button type="button" class="btn btn-sm btn-coral" id="btn-resume-fresh">Mulai Baru</button>
+        </div>
+      </div>
+
+      <div class="card hero-setup pop-in">
+        <div>
+          <span class="chip" style="background: var(--white); margin-bottom: 10px;">📓 Kalkulator IP Umum • Siap Pakai</span>
+          <h1>Kalkulator IP Semester &amp; IPK</h1>
+          <p>
+            Simulasi nilai kuliah yang bersih dan kosong dari awal. Atur semester, batas SKS, dan masukkan sendiri mata kuliahmu dengan santai!
+          </p>
+        </div>
+        <div class="bubi-box mood-welcome">
+          <div class="bubi-bubble">Halo! Aku Bibot. Yuk atur semester kamu dulu, nanti tinggal isi mata kuliah sendiri!</div>
+          <div class="bubi-svg-wrap" data-bubi-mount="step1"></div>
+        </div>
+      </div>
+
+      <div class="setup-grid">
+        <!-- Mode Simulasi -->
+        <div class="card">
+          <h2 class="field-label">🎯 1. Pilih Mode Simulasi</h2>
+          <div class="mode-cards">
+            <button type="button" class="mode-card selected" id="mode-single">
+              <span class="mode-card-icon">📘</span>
+              <div>
+                <div class="mode-card-title">1 Semester (Cepat)</div>
+                <div class="mode-card-desc">Hitung IP Semester untuk satu semester saja dengan cepat.</div>
+              </div>
+            </button>
+            <button type="button" class="mode-card" id="mode-multi">
+              <span class="mode-card-icon">📚</span>
+              <div>
+                <div class="mode-card-title">Multi-Semester (IPK Kumulatif)</div>
+                <div class="mode-card-desc">Hitung beberapa semester sekaligus lengkap dengan grafik tren IP.</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mulai dari Semester ke- -->
+        <div class="card">
+          <h2 class="field-label">🗓️ 2. Mulai dari Semester ke-</h2>
+          <div class="pill-row">
+            <div class="pill-row" id="start-sem-pills"></div>
+            <div class="stepper" title="Pilih semester 1–14">
+              <button type="button" id="start-sem-minus" aria-label="Kurangi semester">−</button>
+              <input type="number" id="start-sem-input" min="1" max="14" value="1" aria-label="Nomor semester awal" />
+              <button type="button" id="start-sem-plus" aria-label="Tambah semester">+</button>
+            </div>
+          </div>
+
+          <div id="multi-count-box" class="hidden" style="margin-top: 18px; padding-top: 16px; border-top: 2.5px dashed var(--ink);">
+            <h3 class="field-label" style="font-size: 1rem;">🔢 Berapa semester yang mau dihitung?</h3>
+            <div class="pill-row" id="sem-count-pills"></div>
+            <div class="preview-strip" id="sem-preview-strip"></div>
+          </div>
+        </div>
+
+        <!-- Batas/Target SKS per Semester -->
+        <div class="card">
+          <h2 class="field-label">⚖️ 3. Batas / Target SKS per Semester</h2>
+          <p class="field-hint">Dipakai untuk meteran kuota SKS di langkah berikutnya (bisa diubah lagi per semester).</p>
+          <div class="pill-row" style="margin-bottom: 12px;" id="target-sks-pills"></div>
+          <div class="slider-row">
+            <input type="range" id="target-sks-range" class="comic-range" min="1" max="30" value="22" aria-label="Slider batas SKS" />
+            <div style="display: inline-flex; align-items: center; gap: 6px;">
+              <input type="number" id="target-sks-input" class="comic-input" style="width: 74px; text-align: center;" min="1" max="30" value="22" aria-label="Input batas SKS" />
+              <span style="font-family: var(--font-display); font-weight: 700;">SKS</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target IP Semester (Opsional) -->
+        <div class="card">
+          <h2 class="field-label">⭐ 4. Target IP Semester <span style="font-size: 0.85rem; opacity: 0.7;">(Opsional)</span></h2>
+          <p class="field-hint">Buat panduan seberapa dekat hasil simulasimu dengan target impian.</p>
+          <div class="slider-row">
+            <input type="range" id="target-ip-range" class="comic-range" min="0" max="4" step="0.05" value="3.50" aria-label="Slider target IP" />
+            <input type="number" id="target-ip-input" class="comic-input" style="width: 84px; text-align: center;" min="0" max="4" step="0.05" value="3.50" aria-label="Input target IP" />
+          </div>
+        </div>
+
+        <!-- Toggle IPK Sebelumnya -->
+        <div class="card prior-card" id="prior-card">
+          <label class="toggle-row" for="prior-toggle">
+            <div>
+              <div class="field-label" style="margin: 0;">📈 5. Sudah punya IPK sebelumnya?</div>
+              <div class="field-hint" style="margin: 2px 0 0;">Aktifkan untuk hitung IPK kumulatif tanpa perlu input ulang matkul semester lalu.</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="prior-toggle" />
+              <span class="slider"></span>
+            </span>
+          </label>
+          <div class="prior-inputs hidden" id="prior-inputs">
+            <div class="input-group">
+              <label for="prior-gpa">IPK Sebelumnya (0.00 – 4.00)</label>
+              <input type="number" id="prior-gpa" class="comic-input" min="0" max="4" step="0.01" placeholder="Contoh: 3.40" />
+            </div>
+            <div class="input-group">
+              <label for="prior-sks">Total SKS Sebelumnya</label>
+              <input type="number" id="prior-sks" class="comic-input" min="0" max="200" step="1" placeholder="Contoh: 40" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-cta">
+        <button type="button" class="btn btn-lg btn-mint" id="btn-to-step2">
+          Lanjut Isi Mata Kuliah →
+        </button>
+        <span style="font-size: 0.84rem; font-weight: 700; color: #555;">
+          Selalu mulai kosong • Data hanya tersimpan di browsermu sendiri.
+        </span>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         STEP 2: INPUT MANUAL MATA KULIAH
+         ================================================================= -->
+    <section id="step-2-view" class="hidden">
+      <div class="step2-header">
+        <div>
+          <h2>✏️ Input Mata Kuliah</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;" id="step2-summary-chips"></div>
+        </div>
+        <button type="button" class="btn btn-sm btn-coral" id="btn-clear-semester-top">
+          🧹 Kosongkan Semester
+        </button>
+      </div>
+
+      <!-- Tab Multi-Semester -->
+      <div class="sem-tabs hidden" id="step2-sem-tabs"></div>
+
+      <div class="card" id="step2-main-card">
+        <!-- Meteran Kuota SKS -->
+        <div class="quota-card">
+          <div class="quota-top">
+            <div class="quota-title">
+              <span>📏 Meteran Kuota SKS</span>
+              <span class="chip" id="quota-ratio-chip" style="background: var(--yellow);">0 / 22 SKS</span>
+            </div>
+            <div class="target-inline">
+              <label for="active-target-sks">Batas Sem ini:</label>
+              <input type="number" id="active-target-sks" min="1" max="30" value="22" />
+              <span>SKS</span>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="quota-bar-fill"></div>
+          </div>
+          <div class="quota-status" id="quota-status-text">Sisa 22 SKS lagi</div>
+        </div>
+
+        <!-- Form Tambah Mata Kuliah Manual -->
+        <form class="add-form" id="add-course-form" autocomplete="off">
+          <div class="add-form-title">➕ Tambah Mata Kuliah Manual</div>
+          <div class="input-group">
+            <label for="input-course-name">Nama Mata Kuliah</label>
+            <input
+              type="text"
+              id="input-course-name"
+              class="comic-input"
+              placeholder="Contoh: Bahasa Inggris, Matematika Dasar, Kewirausahaan..."
+              required
+            />
+          </div>
+
+          <div class="input-group">
+            <label>Jumlah SKS</label>
+            <div class="sks-picker">
+              <div class="pill-row" id="form-sks-pills"></div>
+              <input
+                type="number"
+                id="input-course-sks"
+                class="comic-input"
+                style="width: 72px; text-align: center;"
+                min="1"
+                max="10"
+                value="2"
+                aria-label="Jumlah SKS"
+              />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label>Perkiraan Nilai Huruf</label>
+            <div class="grade-chips" id="form-grade-chips"></div>
+          </div>
+
+          <div>
+            <button type="submit" class="btn btn-mint" id="btn-submit-course">
+              + Tambah Matkul
+            </button>
+          </div>
+        </form>
+
+        <!-- Daftar Mata Kuliah -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap;">
+          <h3 class="field-label" style="margin: 0;" id="step2-list-title">📋 Daftar Mata Kuliah (Semester 1)</h3>
+          <span class="chip" id="step2-count-chip">0 Matkul</span>
+        </div>
+
+        <div id="step2-course-list" class="course-list"></div>
+      </div>
+
+      <div class="step-footer-bar">
+        <button type="button" class="btn" id="btn-back-to-step1">← Kembali ke Setup</button>
+        <button type="button" class="btn btn-sm btn-coral" id="btn-clear-semester">🧹 Kosongkan Semester</button>
+        <button type="button" class="btn btn-lg btn-yellow" id="btn-calculate-now">Lihat Hasil Simulasi →</button>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         STEP 3: HASIL SIMULASI
+         ================================================================= -->
+    <section id="step-3-view" class="hidden">
+      <div class="dash-topbar">
+        <div class="dash-topbar-group">
+          <button type="button" class="btn btn-sm" id="dash-btn-edit">← Edit Mata Kuliah</button>
+          <button type="button" class="btn btn-sm btn-blue" id="dash-btn-new-sim">🆕 Simulasi Semester Baru</button>
+        </div>
+        <div class="dash-topbar-group">
+          <button type="button" class="btn btn-sm btn-yellow" id="dash-btn-copy">📋 Salin Ringkasan</button>
+          <button type="button" class="btn btn-sm" id="dash-btn-print">🖨️ Cetak / Simpan PDF</button>
+        </div>
+      </div>
+
+      <div class="switcher-pills hidden" id="dash-switcher"></div>
+
+      <!-- Hero Result + Bubi -->
+      <div class="card hero-result pop-in" id="hero-result-card">
+        <div>
+          <div class="result-kicker" id="res-kicker">IP Semester 1</div>
+          <div class="big-ip" id="res-big-ip">0.00</div>
+
+          <div class="stat-chips-row">
+            <div class="stat-mini">
+              <div class="stat-mini-label">Total SKS</div>
+              <div class="stat-mini-val" id="res-sks">0 / 22</div>
+            </div>
+            <div class="stat-mini">
+              <div class="stat-mini-label">Jumlah Matkul</div>
+              <div class="stat-mini-val" id="res-mk">0</div>
+            </div>
+            <div class="stat-mini">
+              <div class="stat-mini-label">Total Mutu</div>
+              <div class="stat-mini-val" id="res-mutu">0.00</div>
+            </div>
+            <div class="stat-mini" id="res-ipk-card" style="background: var(--yellow);">
+              <div class="stat-mini-label">IPK Kumulatif</div>
+              <div class="stat-mini-val" id="res-ipk-val">0.00</div>
+            </div>
+          </div>
+
+          <div class="target-tip">
+            <div class="target-tip-head">
+              <span>🎯 Target IP:</span>
+              <button type="button" class="target-pill-btn" data-target="3.25">3.25</button>
+              <button type="button" class="target-pill-btn active" data-target="3.50">3.50</button>
+              <button type="button" class="target-pill-btn" data-target="3.75">3.75</button>
+              <input type="number" class="target-input-sm" id="dash-target-input" min="0" max="4" step="0.05" value="3.50" aria-label="Target IP" />
+            </div>
+            <div id="target-tip-text">Menghitung tips target...</div>
+          </div>
+        </div>
+
+        <div class="bubi-box mood-great" id="bubi-step3">
+          <div class="bubi-bubble" id="bubi-step3-msg">Mantap!</div>
+          <div class="bubi-svg-wrap" data-bubi-mount="step3"></div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <!-- Kolom Kiri -->
+        <div class="col-stack">
+          <div class="card">
+            <div class="section-title">📊 Sebaran Nilai</div>
+            <div class="bar-chart" id="dash-bar-chart"></div>
+            <div class="chart-tip" id="dash-chart-tip">Arahkan kursor atau ketuk batang untuk melihat detail.</div>
+          </div>
+
+          <div class="card hidden" id="dash-trend-card">
+            <div class="section-title">📈 Grafik Tren IP per Semester</div>
+            <div id="trend-svg-wrap" style="background: var(--bg-paper); border: var(--border-sm); border-radius: var(--r-md); padding: 12px; margin-bottom: 14px;"></div>
+            <div style="overflow-x: auto;">
+              <table class="overview-table">
+                <thead>
+                  <tr>
+                    <th>Semester</th>
+                    <th>Matkul</th>
+                    <th>SKS</th>
+                    <th>Mutu</th>
+                    <th>IPS</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Struk Rincian -->
+        <div class="col-stack">
+          <div class="receipt-wrapper">
+            <div class="receipt-saw-top"></div>
+            <div class="receipt">
+              <div class="receipt-head">
+                <h3>★ STRUK PERHITUNGAN IP ★</h3>
+                <p id="receipt-subtitle">SEMESTER 1 • SIMULASI UMUM</p>
+              </div>
+              <table class="receipt-table">
+                <thead>
+                  <tr>
+                    <th>MATA KULIAH</th>
+                    <th class="c">SKS</th>
+                    <th class="c">NILAI</th>
+                    <th class="r">BOBOT</th>
+                    <th class="r">MUTU</th>
+                  </tr>
+                </thead>
+                <tbody id="receipt-tbody"></tbody>
+                <tfoot id="receipt-tfoot"></tfoot>
+              </table>
+              <div class="receipt-formula" id="receipt-formula">IP = 0.00 ÷ 0 = 0.00</div>
+            </div>
+            <div class="receipt-saw-bottom"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <strong>Catatan:</strong> Ini adalah <strong>alat simulasi umum</strong>, bukan perhitungan nilai resmi kampus mana pun.
+      Bobot nilai aktif: <span id="footer-weights-text">A=4.00; B+=3.50; B=3.00; C+=2.50; C=2.00; D=1.00; E=0.00</span>.
+      Sesuaikan bobot melalui tombol <b>⚙️ Bobot Nilai</b> sesuai pedoman akademik kampusmu.
+    </footer>
+  </div>
+
+  <!-- ==================== MODAL PENGATURAN BOBOT ==================== -->
+  <div class="modal-backdrop" id="weights-modal" role="dialog" aria-modal="true" aria-labelledby="weights-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="weights-title">⚙️ Pengaturan Bobot Nilai</h3>
+        <button type="button" class="btn btn-sm" id="btn-close-weights" aria-label="Tutup">✕</button>
+      </div>
+      <p style="font-size: 0.88rem; font-weight: 600; margin: 0 0 10px; color: #4A4458;">
+        Ubah bobot angka (0.00–4.00) sesuai pedoman akademik kampusmu.
+      </p>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+        <button type="button" class="btn btn-sm btn-yellow" id="preset-plus">Standar Plus (4 / 3.5 / 3 / 2.5 / 2 / 1 / 0)</button>
+        <button type="button" class="btn btn-sm btn-lavender" id="preset-noplus">Standar 4.0 Tanpa Plus (A/B/C/D/E)</button>
+        <button type="button" class="btn btn-sm" id="preset-default">Reset Default</button>
+      </div>
+      <div class="weights-grid" id="modal-weights-grid"></div>
+      <div style="text-align: right; margin-top: 12px;">
+        <button type="button" class="btn btn-mint" id="btn-done-weights">✅ Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI CUSTOM ==================== -->
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-box" style="max-width: 430px; text-align: center;">
+      <div id="confirm-icon" style="font-size: 2.5rem; margin-bottom: 6px;">🧹</div>
+      <h3 id="confirm-title" style="font-family: var(--font-display); margin: 0 0 8px;">Konfirmasi</h3>
+      <p id="confirm-desc" style="font-size: 0.92rem; font-weight: 600; color: #4A4458; margin: 0 0 18px;"></p>
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <button type="button" class="btn" id="btn-confirm-cancel">Batal</button>
+        <button type="button" class="btn btn-coral" id="btn-confirm-ok">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST (UNDO & NOTIF) ==================== -->
+  <div class="toast" id="app-toast" role="status" aria-live="polite">
+    <span id="toast-msg">Berhasil.</span>
+    <button type="button" id="toast-action-btn" class="hidden">Urungkan</button>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         KONSTANTA & STORAGE BARU (BERSIH DARI DATA LAMA)
+         ===================================================================== */
+      const STORAGE_KEY = "kalkulator_ip_umum_v3";
+      const GRADES = ["A", "B+", "B", "C+", "C", "D", "E"];
+      const GRADE_COLORS = {
+        "A": "#6BCB77",
+        "B+": "#9BE7A4",
+        "B": "#4D96FF",
+        "C+": "#FFD93D",
+        "C": "#FF9F43",
+        "D": "#FF9F9F",
+        "E": "#FF6B6B",
+      };
+      const DEFAULT_WEIGHTS = {
+        "A": 4.0, "B+": 3.5, "B": 3.0, "C+": 2.5, "C": 2.0, "D": 1.0, "E": 0.0,
+      };
+      const NO_PLUS_WEIGHTS = {
+        "A": 4.0, "B+": 3.0, "B": 3.0, "C+": 2.0, "C": 2.0, "D": 1.0, "E": 0.0,
+      };
+
+      // Hanya dipakai jika pengguna SECARA MANUAL mengklik tombol "Coba Contoh Umum (Opsional)"
+      const UNIVERSAL_OPTIONAL_SAMPLE = [
+        { name: "Bahasa Indonesia", sks: 2, grade: "A" },
+        { name: "Bahasa Inggris Dasar", sks: 2, grade: "B+" },
+        { name: "Pendidikan Pancasila", sks: 2, grade: "A" },
+        { name: "Kewirausahaan", sks: 2, grade: "B+" },
+        { name: "Statistika Umum", sks: 3, grade: "B" },
+      ];
+
+      function purgeOldKeys() {
+        try {
+          const toRemove = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.includes("kalkulator_ip") && k !== STORAGE_KEY) {
+              toRemove.push(k);
+            }
+          }
+          toRemove.forEach((k) => localStorage.removeItem(k));
+        } catch (err) {
+          // Abaikan error jika storage tidak tersedia
+        }
+      }
+
+      /* =====================================================================
+         STATE APLIKASI (SELALU MULAI KOSONG)
+         ===================================================================== */
+      let nextCourseId = 1;
+      function makeFreshState() {
+        return {
+          mode: "single",
+          startSem: 1,
+          semCount: 3,
+          defaultTargetSks: 22,
+          targetIp: 3.5,
+          priorEnabled: false,
+          priorGpa: 0,
+          priorSks: 0,
+          weights: Object.assign({}, DEFAULT_WEIGHTS),
+          semesters: [{ num: 1, targetSks: 22, courses: [] }],
+        };
+      }
+
+      let state = makeFreshState();
+      let currentStep = 1;
+      let activeSemIdx = 0;
+      let dashView = "sem-0";
+      let formSks = 2;
+      let formGrade = "B+";
+
+      let lastMood = "";
+      let animFrameIp = null;
+      let displayedIp = 0;
+      let toastTimer = null;
+      let undoCallback = null;
+      let confirmOkCallback = null;
+
+      /* =====================================================================
+         UTILITAS AMAN & PERSISTENCE
+         ===================================================================== */
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {}
+      }
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.semesters) || parsed.semesters.length === 0) return null;
+          return parsed;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function clearSavedState() {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+      }
+
+      function syncNextCourseId() {
+        let maxId = 0;
+        state.semesters.forEach((s) => {
+          (s.courses || []).forEach((c) => {
+            if (typeof c.id === "number" && c.id > maxId) maxId = c.id;
+          });
+        });
+        nextCourseId = maxId + 1;
+      }
+
+      /* =====================================================================
+         TOAST & MODAL KONFIRMASI CUSTOM
+         ===================================================================== */
+      const elToast = document.getElementById("app-toast");
+      const elToastMsg = document.getElementById("toast-msg");
+      const elToastBtn = document.getElementById("toast-action-btn");
+
+      function showToast(msg, undoLabel = null, onUndo = null) {
+        elToastMsg.textContent = msg;
+        if (undoLabel && onUndo) {
+          elToastBtn.textContent = undoLabel;
+          elToastBtn.classList.remove("hidden");
+          undoCallback = onUndo;
+        } else {
+          elToastBtn.classList.add("hidden");
+          undoCallback = null;
+        }
+        elToast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => elToast.classList.remove("show"), undoLabel ? 5000 : 2800);
+      }
+
+      elToastBtn.addEventListener("click", () => {
+        if (typeof undoCallback === "function") undoCallback();
+        elToast.classList.remove("show");
+      });
+
+      const confirmModal = document.getElementById("confirm-modal");
+      function openConfirm({ icon = "🧹", title, desc, okLabel = "Ya, Lanjutkan", onOk }) {
+        document.getElementById("confirm-icon").textContent = icon;
+        document.getElementById("confirm-title").textContent = title;
+        document.getElementById("confirm-desc").textContent = desc;
+        document.getElementById("btn-confirm-ok").textContent = okLabel;
+        confirmOkCallback = onOk;
+        confirmModal.classList.add("open");
+      }
+      document.getElementById("btn-confirm-cancel").addEventListener("click", () => confirmModal.classList.remove("open"));
+      document.getElementById("btn-confirm-ok").addEventListener("click", () => {
+        confirmModal.classList.remove("open");
+        if (typeof confirmOkCallback === "function") confirmOkCallback();
+      });
+
+      function copyToClipboard(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("📋 Ringkasan IP berhasil disalin!");
+        } catch (e) {
+          showToast("Gagal menyalin ringkasan.");
+        }
+        document.body.removeChild(ta);
+      }
+
+      /* =====================================================================
+         MASKOT BUBI SVG
+         ===================================================================== */
+      function buildBubiSvg(mood) {
+        let eyes = "";
+        let fx = "";
+        if (mood === "great") {
+          eyes = `
+            <path d="M62 72L64.8 79L72 79.8L66.4 84.5L68 91.5L62 87.8L56 91.5L57.6 84.5L52 79.8L59.2 79L62 72Z" fill="#FFD93D" stroke="#1E1B2E" stroke-width="2"/>
+            <path d="M98 72L100.8 79L108 79.8L102.4 84.5L104 91.5L98 87.8L92 91.5L93.6 84.5L88 79.8L95.2 79L98 72Z" fill="#FFD93D" stroke="#1E1B2E" stroke-width="2"/>
+          `;
+          fx = `
+            <path d="M24 50L26.5 56L33 58L26.5 60L24 66L21.5 60L15 58L21.5 56L24 50Z" fill="#6BCB77" stroke="#1E1B2E" stroke-width="1.8"/>
+            <path d="M135 42L137 47L142 49L137 51L135 56L133 51L128 49L133 47L135 42Z" fill="#FFD93D" stroke="#1E1B2E" stroke-width="1.8"/>
+          `;
+        } else if (mood === "good") {
+          eyes = `
+            <g class="bubi-blink"><circle cx="62" cy="82" r="7" fill="#1E1B2E"/><circle cx="64.5" cy="79.5" r="2.6" fill="#FFFFFF"/></g>
+            <path d="M89 83C93 77 103 77 107 83" stroke="#1E1B2E" stroke-width="4" stroke-linecap="round" fill="none"/>
+          `;
+        } else if (mood === "mid") {
+          eyes = `
+            <circle cx="62" cy="84" r="6" fill="#1E1B2E"/><circle cx="64" cy="82" r="2" fill="#FFFFFF"/>
+            <circle cx="98" cy="84" r="6" fill="#1E1B2E"/><circle cx="100" cy="82" r="2" fill="#FFFFFF"/>
+            <path d="M53 71L70 74" stroke="#1E1B2E" stroke-width="3" stroke-linecap="round"/>
+            <path d="M90 74L107 71" stroke="#1E1B2E" stroke-width="3" stroke-linecap="round"/>
+          `;
+          fx = `<path class="sweat-drop" d="M126 62C126 62 120 71 120 75C120 78.3 122.7 81 126 81C129.3 81 132 78.3 132 75C132 71 126 62 126 62Z" fill="#4D96FF" stroke="#1E1B2E" stroke-width="2"/>`;
+        } else if (mood === "low") {
+          eyes = `
+            <path d="M62 82 m-8 0 a8 8 0 1 0 16 0 a6 6 0 1 0 -12 0 a4 4 0 1 0 8 0" stroke="#1E1B2E" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+            <path d="M98 82 m-8 0 a8 8 0 1 0 16 0 a6 6 0 1 0 -12 0 a4 4 0 1 0 8 0" stroke="#1E1B2E" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          `;
+          fx = `<text x="20" y="64" font-family="Fredoka,sans-serif" font-weight="700" font-size="18" fill="#FF6B6B">!</text>`;
+        } else {
+          eyes = `
+            <g class="bubi-blink">
+              <circle cx="62" cy="82" r="6.8" fill="#1E1B2E"/><circle cx="64.5" cy="79.5" r="2.5" fill="#FFFFFF"/>
+              <circle cx="98" cy="82" r="6.8" fill="#1E1B2E"/><circle cx="100.5" cy="79.5" r="2.5" fill="#FFFFFF"/>
+            </g>
+          `;
+        }
+
+        return `
+          <svg class="bubi-svg" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="80" cy="147" rx="44" ry="8" fill="#1E1B2E" opacity="0.16"/>
+            <path d="M62 136L56 146M62 136L62 147M62 136L68 146" stroke="#FF9F43" stroke-width="5" stroke-linecap="round"/>
+            <path d="M98 136L92 146M98 136L98 147M98 136L104 146" stroke="#FF9F43" stroke-width="5" stroke-linecap="round"/>
+            <path d="M36 96C20 100 18 122 36 126C42 127 46 118 46 106" fill="#B8A1FF" stroke="#1E1B2E" stroke-width="3.5" stroke-linejoin="round"/>
+            <g class="bubi-wing-wave">
+              <path d="M124 96C140 88 148 106 136 118C129 124 118 118 114 106" fill="#B8A1FF" stroke="#1E1B2E" stroke-width="3.5" stroke-linejoin="round"/>
+            </g>
+            <ellipse cx="80" cy="96" rx="46" ry="44" fill="#FFFFFF" stroke="#1E1B2E" stroke-width="3.5"/>
+            <ellipse cx="80" cy="109" rx="30" ry="26" fill="#FFF9EC" stroke="#1E1B2E" stroke-width="2.5"/>
+            <path d="M68 104C71 108 75 108 78 104M82 104C85 108 89 108 92 104M75 116C78 120 82 120 85 116" stroke="#1E1B2E" stroke-width="2.2" stroke-linecap="round" opacity="0.4"/>
+            <path d="M44 64L38 44L60 54" fill="#B8A1FF" stroke="#1E1B2E" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M116 64L122 44L100 54" fill="#B8A1FF" stroke="#1E1B2E" stroke-width="3.5" stroke-linejoin="round"/>
+            <g transform="translate(80, 44) rotate(-6)">
+              <rect x="-18" y="0" width="36" height="12" rx="4" fill="#1E1B2E"/>
+              <polygon points="0,-16 32,-3 0,8 -32,-3" fill="#1E1B2E" stroke="#1E1B2E" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="0" cy="-3" r="3" fill="#FFD93D"/>
+              <path d="M0 -3L24 3V16" stroke="#FFD93D" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="24" cy="18" r="3.5" fill="#FFD93D" stroke="#1E1B2E" stroke-width="1.5"/>
+            </g>
+            <circle cx="62" cy="82" r="17" fill="#FFFFFF" stroke="#1E1B2E" stroke-width="3.5"/>
+            <circle cx="98" cy="82" r="17" fill="#FFFFFF" stroke="#1E1B2E" stroke-width="3.5"/>
+            <path d="M79 82H81" stroke="#1E1B2E" stroke-width="3.5"/>
+            <ellipse cx="45" cy="96" rx="7" ry="4.5" fill="#FF6B6B" opacity="0.5"/>
+            <ellipse cx="115" cy="96" rx="7" ry="4.5" fill="#FF6B6B" opacity="0.5"/>
+            ${eyes}
+            <polygon points="73,90 87,90 80,101" fill="#FF9F43" stroke="#1E1B2E" stroke-width="2.5" stroke-linejoin="round"/>
+            ${fx}
+          </svg>
+        `;
+      }
+
+      document.querySelector('[data-bubi-mount="step1"]').innerHTML = buildBubiSvg("welcome");
+
+      /* =====================================================================
+         CONFETTI CANVAS
+         ===================================================================== */
+      const confettiCanvas = document.getElementById("confetti-canvas");
+      const cctx = confettiCanvas.getContext("2d");
+      let confettiPieces = [];
+      let confettiActive = false;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeConfetti);
+      resizeConfetti();
+
+      function launchConfetti() {
+        const colors = ["#FFD93D", "#6BCB77", "#FF6B6B", "#4D96FF", "#FF9F43", "#B8A1FF"];
+        for (let i = 0; i < 70; i++) {
+          confettiPieces.push({
+            x: Math.random() * confettiCanvas.width,
+            y: -20 - Math.random() * 120,
+            w: 8 + Math.random() * 7,
+            h: 6 + Math.random() * 7,
+            color: colors[i % colors.length],
+            vx: (Math.random() - 0.5) * 4.5,
+            vy: 3 + Math.random() * 4.5,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.25,
+            life: 130 + Math.random() * 50,
+          });
+        }
+        if (!confettiActive) {
+          confettiActive = true;
+          requestAnimationFrame(stepConfetti);
+        }
+      }
+
+      function stepConfetti() {
+        cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiPieces = confettiPieces.filter((p) => p.life > 0 && p.y < confettiCanvas.height + 30);
+        for (const p of confettiPieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          p.life -= 1;
+          cctx.save();
+          cctx.translate(p.x, p.y);
+          cctx.rotate(p.rot);
+          cctx.fillStyle = p.color;
+          cctx.strokeStyle = "#1E1B2E";
+          cctx.lineWidth = 1.5;
+          cctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          cctx.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          cctx.restore();
+        }
+        if (confettiPieces.length > 0) requestAnimationFrame(stepConfetti);
+        else {
+          confettiActive = false;
+          cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+
+      /* =====================================================================
+         PERHITUNGAN INTI
+         ===================================================================== */
+      function calcSemesterStats(sem) {
+        let totalSks = 0;
+        let totalMutu = 0;
+        let count = 0;
+        const dist = {};
+        const distSks = {};
+        GRADES.forEach((g) => { dist[g] = 0; distSks[g] = 0; });
+
+        (sem.courses || []).forEach((c) => {
+          const sks = Math.max(0, parseInt(c.sks, 10) || 0);
+          if (!String(c.name || "").trim() || sks <= 0 || !GRADES.includes(c.grade)) return;
+          const w = Number(state.weights[c.grade] ?? 0);
+          totalSks += sks;
+          totalMutu += sks * w;
+          count += 1;
+          dist[c.grade] += 1;
+          distSks[c.grade] += sks;
+        });
+
+        return { totalSks, totalMutu, count, ip: totalSks > 0 ? totalMutu / totalSks : 0, dist, distSks };
+      }
+
+      function calcCumulativeStats() {
+        let totalSks = 0;
+        let totalMutu = 0;
+        let count = 0;
+        const dist = {};
+        const distSks = {};
+        GRADES.forEach((g) => { dist[g] = 0; distSks[g] = 0; });
+
+        if (state.priorEnabled && Number(state.priorSks) > 0) {
+          const pSks = Math.max(0, parseInt(state.priorSks, 10) || 0);
+          const pGpa = Math.max(0, Math.min(4, parseFloat(state.priorGpa) || 0));
+          totalSks += pSks;
+          totalMutu += pSks * pGpa;
+        }
+
+        state.semesters.forEach((s) => {
+          const st = calcSemesterStats(s);
+          totalSks += st.totalSks;
+          totalMutu += st.totalMutu;
+          count += st.count;
+          GRADES.forEach((g) => { dist[g] += st.dist[g]; distSks[g] += st.distSks[g]; });
+        });
+
+        return { totalSks, totalMutu, count, ip: totalSks > 0 ? totalMutu / totalSks : 0, dist, distSks };
+      }
+
+      function getTotalValidCoursesAll() {
+        return state.semesters.reduce((acc, s) => acc + calcSemesterStats(s).count, 0);
+      }
+
+      function updateFooterWeightsText() {
+        document.getElementById("footer-weights-text").textContent =
+          GRADES.map((g) => `${g}=${Number(state.weights[g]).toFixed(2)}`).join("; ");
+      }
+
+      /* =====================================================================
+         NAVIGASI WIZARD
+         ===================================================================== */
+      function goToStep(step) {
+        currentStep = step;
+        document.getElementById("step-1-view").classList.toggle("hidden", step !== 1);
+        document.getElementById("step-2-view").classList.toggle("hidden", step !== 2);
+        document.getElementById("step-3-view").classList.toggle("hidden", step !== 3);
+
+        [1, 2, 3].forEach((n) => {
+          const el = document.getElementById(`nav-step-${n}`);
+          el.classList.toggle("active", n === step);
+          el.classList.toggle("done", n < step);
+        });
+
+        if (step === 1) renderStep1();
+        if (step === 2) renderStep2();
+        if (step === 3) renderStep3();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.querySelectorAll("[data-step]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = Number(btn.dataset.step);
+          if (target === 2) syncSemestersFromSetup();
+          goToStep(target);
+        });
+      });
+
+      /* =====================================================================
+         STEP 1: RENDER & EVENTS
+         ===================================================================== */
+      function renderStep1() {
+        document.getElementById("mode-single").classList.toggle("selected", state.mode === "single");
+        document.getElementById("mode-multi").classList.toggle("selected", state.mode === "multi");
+
+        const startPills = document.getElementById("start-sem-pills");
+        startPills.innerHTML = "";
+        for (let i = 1; i <= 8; i++) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "sel-pill" + (state.startSem === i ? " selected" : "");
+          b.textContent = i;
+          b.addEventListener("click", () => { state.startSem = i; renderStep1(); });
+          startPills.appendChild(b);
+        }
+        document.getElementById("start-sem-input").value = state.startSem;
+
+        const multiBox = document.getElementById("multi-count-box");
+        multiBox.classList.toggle("hidden", state.mode !== "multi");
+        if (state.mode === "multi") {
+          const countPills = document.getElementById("sem-count-pills");
+          countPills.innerHTML = "";
+          for (let i = 2; i <= 8; i++) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "sel-pill" + (state.semCount === i ? " selected" : "");
+            b.textContent = `${i} Sem`;
+            b.addEventListener("click", () => { state.semCount = i; renderStep1(); });
+            countPills.appendChild(b);
+          }
+          const strip = document.getElementById("sem-preview-strip");
+          strip.innerHTML = "";
+          for (let i = 0; i < state.semCount; i++) {
+            const ch = document.createElement("span");
+            ch.className = "chip";
+            ch.style.background = "var(--mint)";
+            ch.textContent = `Sem ${state.startSem + i}`;
+            strip.appendChild(ch);
+          }
+        }
+
+        const sksPills = document.getElementById("target-sks-pills");
+        sksPills.innerHTML = "";
+        [18, 20, 22, 24].forEach((val) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "sel-pill" + (state.defaultTargetSks === val ? " selected" : "");
+          b.textContent = `${val} SKS`;
+          b.addEventListener("click", () => { state.defaultTargetSks = val; renderStep1(); });
+          sksPills.appendChild(b);
+        });
+        document.getElementById("target-sks-range").value = state.defaultTargetSks;
+        document.getElementById("target-sks-input").value = state.defaultTargetSks;
+
+        document.getElementById("target-ip-range").value = state.targetIp;
+        document.getElementById("target-ip-input").value = Number(state.targetIp).toFixed(2);
+
+        document.getElementById("prior-card").classList.toggle("highlighted", state.startSem > 1);
+        document.getElementById("prior-toggle").checked = state.priorEnabled;
+        document.getElementById("prior-inputs").classList.toggle("hidden", !state.priorEnabled);
+        document.getElementById("prior-gpa").value = state.priorGpa > 0 ? state.priorGpa : "";
+        document.getElementById("prior-sks").value = state.priorSks > 0 ? state.priorSks : "";
+      }
+
+      function syncSemestersFromSetup() {
+        const desiredCount = state.mode === "multi" ? state.semCount : 1;
+        const oldByNum = new Map();
+        state.semesters.forEach((s) => oldByNum.set(s.num, s));
+
+        const nextSemesters = [];
+        for (let i = 0; i < desiredCount; i++) {
+          const num = state.startSem + i;
+          if (oldByNum.has(num)) {
+            const ex = oldByNum.get(num);
+            nextSemesters.push({
+              num,
+              targetSks: ex.targetSks || state.defaultTargetSks,
+              courses: Array.isArray(ex.courses) ? ex.courses : [],
+            });
+          } else {
+            nextSemesters.push({ num, targetSks: state.defaultTargetSks, courses: [] });
+          }
+        }
+        state.semesters = nextSemesters;
+        if (activeSemIdx >= state.semesters.length) activeSemIdx = 0;
+        saveState();
+      }
+
+      document.getElementById("mode-single").addEventListener("click", () => { state.mode = "single"; renderStep1(); });
+      document.getElementById("mode-multi").addEventListener("click", () => { state.mode = "multi"; renderStep1(); });
+      document.getElementById("start-sem-minus").addEventListener("click", () => { state.startSem = Math.max(1, state.startSem - 1); renderStep1(); });
+      document.getElementById("start-sem-plus").addEventListener("click", () => { state.startSem = Math.min(14, state.startSem + 1); renderStep1(); });
+      document.getElementById("start-sem-input").addEventListener("input", (e) => {
+        const v = parseInt(e.target.value, 10);
+        if (!isNaN(v)) state.startSem = Math.max(1, Math.min(14, v));
+      });
+      document.getElementById("target-sks-range").addEventListener("input", (e) => {
+        state.defaultTargetSks = parseInt(e.target.value, 10) || 22;
+        document.getElementById("target-sks-input").value = state.defaultTargetSks;
+      });
+      document.getElementById("target-sks-input").addEventListener("input", (e) => {
+        const v = parseInt(e.target.value, 10);
+        if (!isNaN(v)) {
+          state.defaultTargetSks = Math.max(1, Math.min(30, v));
+          document.getElementById("target-sks-range").value = state.defaultTargetSks;
+        }
+      });
+      document.getElementById("target-ip-range").addEventListener("input", (e) => {
+        state.targetIp = parseFloat(e.target.value) || 3.5;
+        document.getElementById("target-ip-input").value = state.targetIp.toFixed(2);
+      });
+      document.getElementById("target-ip-input").addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v)) {
+          state.targetIp = Math.max(0, Math.min(4, v));
+          document.getElementById("target-ip-range").value = state.targetIp;
+        }
+      });
+      document.getElementById("prior-toggle").addEventListener("change", (e) => {
+        state.priorEnabled = e.target.checked;
+        renderStep1();
+      });
+      document.getElementById("prior-gpa").addEventListener("input", (e) => {
+        state.priorGpa = Math.max(0, Math.min(4, parseFloat(e.target.value) || 0));
+      });
+      document.getElementById("prior-sks").addEventListener("input", (e) => {
+        state.priorSks = Math.max(0, parseInt(e.target.value, 10) || 0);
+      });
+      document.getElementById("btn-to-step2").addEventListener("click", () => {
+        syncSemestersFromSetup();
+        goToStep(2);
+      });
+
+      /* =====================================================================
+         STEP 2: RENDER & EVENTS
+         ===================================================================== */
+      function renderStep2() {
+        const sem = state.semesters[activeSemIdx];
+        document.getElementById("step2-summary-chips").innerHTML = `
+          <span class="chip" style="background: var(--yellow);">Mulai Sem ${state.startSem}</span>
+          <span class="chip" style="background: var(--blue); color: var(--white);">${state.mode === "multi" ? `${state.semesters.length} Semester` : "1 Semester"}</span>
+          <span class="chip" style="background: var(--white);">Batas ${sem.targetSks} SKS</span>
+        `;
+
+        const tabsWrap = document.getElementById("step2-sem-tabs");
+        if (state.mode === "multi" || state.semesters.length > 1) {
+          tabsWrap.classList.remove("hidden");
+          tabsWrap.innerHTML = "";
+          state.semesters.forEach((s, idx) => {
+            const st = calcSemesterStats(s);
+            const tab = document.createElement("button");
+            tab.type = "button";
+            tab.className = "sem-tab" + (idx === activeSemIdx ? " active" : "");
+            tab.innerHTML = `Sem ${s.num} <span class="sem-tab-badge">${st.count} MK</span>`;
+            if (state.semesters.length > 1) {
+              const del = document.createElement("span");
+              del.className = "sem-tab-del";
+              del.textContent = "×";
+              del.title = `Hapus Semester ${s.num}`;
+              del.addEventListener("click", (ev) => {
+                ev.stopPropagation();
+                state.semesters.splice(idx, 1);
+                state.semCount = state.semesters.length;
+                if (activeSemIdx >= state.semesters.length) activeSemIdx = state.semesters.length - 1;
+                saveState();
+                renderStep2();
+              });
+              tab.appendChild(del);
+            }
+            tab.addEventListener("click", () => { activeSemIdx = idx; renderStep2(); });
+            tabsWrap.appendChild(tab);
+          });
+
+          const addTab = document.createElement("button");
+          addTab.type = "button";
+          addTab.className = "sem-tab sem-tab-add";
+          addTab.textContent = "+ Tambah Semester";
+          addTab.addEventListener("click", () => {
+            const lastNum = state.semesters[state.semesters.length - 1].num;
+            state.semesters.push({ num: lastNum + 1, targetSks: state.defaultTargetSks, courses: [] });
+            state.semCount = state.semesters.length;
+            activeSemIdx = state.semesters.length - 1;
+            saveState();
+            renderStep2();
+          });
+          tabsWrap.appendChild(addTab);
+          document.getElementById("step2-main-card").style.borderTopLeftRadius = "0px";
+        } else {
+          tabsWrap.classList.add("hidden");
+          document.getElementById("step2-main-card").style.borderTopLeftRadius = "var(--r-lg)";
+        }
+
+        updateQuotaMeter(sem);
+
+        const sksPills = document.getElementById("form-sks-pills");
+        sksPills.innerHTML = "";
+        [1, 2, 3, 4].forEach((val) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "sel-pill" + (formSks === val ? " selected" : "");
+          b.textContent = val;
+          b.addEventListener("click", () => {
+            formSks = val;
+            document.getElementById("input-course-sks").value = val;
+            renderStep2();
+          });
+          sksPills.appendChild(b);
+        });
+        document.getElementById("input-course-sks").value = formSks;
+
+        const gradeChips = document.getElementById("form-grade-chips");
+        gradeChips.innerHTML = "";
+        GRADES.forEach((g) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "grade-chip-btn" + (formGrade === g ? " selected" : "");
+          btn.style.background = GRADE_COLORS[g];
+          btn.innerHTML = `<span class="grade-chip-letter">${g}</span><span class="grade-chip-weight">${Number(state.weights[g]).toFixed(2)}</span>`;
+          btn.addEventListener("click", () => { formGrade = g; renderStep2(); });
+          gradeChips.appendChild(btn);
+        });
+
+        document.getElementById("step2-list-title").textContent = `📋 Daftar Mata Kuliah (Semester ${sem.num})`;
+        document.getElementById("step2-count-chip").textContent = `${sem.courses.length} Matkul`;
+        renderStep2CourseList(sem);
+      }
+
+      function updateQuotaMeter(sem) {
+        const st = calcSemesterStats(sem);
+        const target = Math.max(1, parseInt(sem.targetSks, 10) || state.defaultTargetSks);
+        document.getElementById("active-target-sks").value = target;
+        document.getElementById("quota-ratio-chip").textContent = `${st.totalSks} / ${target} SKS`;
+
+        const pct = Math.min(100, (st.totalSks / target) * 100);
+        const bar = document.getElementById("quota-bar-fill");
+        bar.style.width = pct + "%";
+
+        const status = document.getElementById("quota-status-text");
+        if (st.totalSks < target * 0.8) {
+          bar.style.backgroundColor = "var(--mint)";
+          status.textContent = `Sisa ${target - st.totalSks} SKS lagi`;
+          status.style.color = "#166534";
+        } else if (st.totalSks <= target) {
+          bar.style.backgroundColor = "var(--yellow)";
+          status.textContent = st.totalSks === target ? "✅ Pas sesuai batas SKS!" : `Hampir penuh (sisa ${target - st.totalSks} SKS)`;
+          status.style.color = "#854D0E";
+        } else {
+          bar.style.backgroundColor = "var(--coral)";
+          status.textContent = `⚠️ Melebihi kuota +${st.totalSks - target} SKS!`;
+          status.style.color = "#991B1B";
+        }
+      }
+
+      function renderStep2CourseList(sem) {
+        const container = document.getElementById("step2-course-list");
+        container.innerHTML = "";
+
+        if (sem.courses.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.innerHTML = `
+            <div class="bubi-svg-wrap small">${buildBubiSvg("empty")}</div>
+            <h3>Belum ada mata kuliah di Semester ${sem.num}</h3>
+            <p>Masukkan mata kuliah kamu secara manual pada form kuning di atas. Tekan <b>Enter</b> untuk langsung menambahkan!</p>
+            <button type="button" class="btn btn-sm btn-yellow" id="btn-try-universal">
+              ✨ Coba Contoh Umum (Opsional)
+            </button>
+          `;
+          container.appendChild(empty);
+          empty.querySelector("#btn-try-universal").addEventListener("click", () => {
+            UNIVERSAL_OPTIONAL_SAMPLE.forEach((d) => {
+              sem.courses.push({ id: nextCourseId++, name: d.name, sks: d.sks, grade: d.grade });
+            });
+            saveState();
+            renderStep2();
+            showToast("5 contoh mata kuliah umum ditambahkan.");
+          });
+          return;
+        }
+
+        sem.courses.forEach((c) => {
+          const row = document.createElement("div");
+          row.className = "course-row pop-in";
+
+          const nameWrap = document.createElement("div");
+          nameWrap.className = "course-name-wrap";
+          const nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.className = "course-name-inline";
+          nameInput.value = c.name;
+          nameInput.addEventListener("input", () => { c.name = nameInput.value; saveState(); });
+          nameWrap.appendChild(nameInput);
+
+          const sksInput = document.createElement("input");
+          sksInput.type = "number";
+          sksInput.className = "comic-input";
+          sksInput.style.width = "64px";
+          sksInput.style.padding = "6px";
+          sksInput.style.textAlign = "center";
+          sksInput.min = "1";
+          sksInput.max = "10";
+          sksInput.value = c.sks;
+          sksInput.addEventListener("input", () => {
+            const v = parseInt(sksInput.value, 10);
+            c.sks = isNaN(v) ? 1 : Math.max(1, Math.min(10, v));
+            saveState();
+            mutuBadge.textContent = (c.sks * (state.weights[c.grade] ?? 0)).toFixed(2);
+            updateQuotaMeter(sem);
+          });
+
+          const gradeSelect = document.createElement("select");
+          gradeSelect.className = "grade-select";
+          gradeSelect.style.background = GRADE_COLORS[c.grade];
+          GRADES.forEach((g) => {
+            const opt = document.createElement("option");
+            opt.value = g;
+            opt.textContent = g;
+            if (g === c.grade) opt.selected = true;
+            gradeSelect.appendChild(opt);
+          });
+          gradeSelect.addEventListener("change", () => {
+            c.grade = gradeSelect.value;
+            gradeSelect.style.background = GRADE_COLORS[c.grade];
+            saveState();
+            mutuBadge.textContent = (c.sks * (state.weights[c.grade] ?? 0)).toFixed(2);
+          });
+
+          const mutuBadge = document.createElement("div");
+          mutuBadge.className = "mutu-badge";
+          mutuBadge.textContent = ((parseInt(c.sks, 10) || 0) * (state.weights[c.grade] ?? 0)).toFixed(2);
+
+          const btnDel = document.createElement("button");
+          btnDel.type = "button";
+          btnDel.className = "btn-del-row";
+          btnDel.textContent = "🗑️";
+          btnDel.title = "Hapus mata kuliah";
+          btnDel.addEventListener("click", () => {
+            const backup = sem.courses.map((item) => Object.assign({}, item));
+            const label = c.name || "Mata kuliah";
+            sem.courses = sem.courses.filter((item) => item.id !== c.id);
+            saveState();
+            renderStep2();
+            showToast(`"${label}" dihapus.`, "Urungkan", () => {
+              sem.courses = backup;
+              saveState();
+              renderStep2();
+            });
+          });
+
+          row.appendChild(nameWrap);
+          row.appendChild(sksInput);
+          row.appendChild(gradeSelect);
+          row.appendChild(mutuBadge);
+          row.appendChild(btnDel);
+          container.appendChild(row);
+        });
+      }
+
+      document.getElementById("active-target-sks").addEventListener("input", (e) => {
+        const sem = state.semesters[activeSemIdx];
+        const v = parseInt(e.target.value, 10);
+        sem.targetSks = isNaN(v) ? 22 : Math.max(1, Math.min(30, v));
+        saveState();
+        updateQuotaMeter(sem);
+      });
+
+      document.getElementById("input-course-sks").addEventListener("input", (e) => {
+        const v = parseInt(e.target.value, 10);
+        if (!isNaN(v)) formSks = Math.max(1, Math.min(10, v));
+      });
+
+      document.getElementById("add-course-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nameEl = document.getElementById("input-course-name");
+        const name = nameEl.value.trim();
+        if (!name) return;
+        const sks = Math.max(1, Math.min(10, parseInt(document.getElementById("input-course-sks").value, 10) || 2));
+        const sem = state.semesters[activeSemIdx];
+        sem.courses.push({ id: nextCourseId++, name, sks, grade: formGrade });
+        nameEl.value = "";
+        nameEl.focus();
+        saveState();
+        renderStep2();
+      });
+
+      function requestClearSemester() {
+        const sem = state.semesters[activeSemIdx];
+        if (!sem.courses.length) {
+          showToast("Semester ini sudah kosong.");
+          return;
+        }
+        openConfirm({
+          icon: "🧹",
+          title: `Kosongkan Semester ${sem.num}?`,
+          desc: `Semua ${sem.courses.length} mata kuliah di Semester ${sem.num} akan dihapus.`,
+          okLabel: "Ya, Kosongkan",
+          onOk: () => {
+            const backup = sem.courses.map((item) => Object.assign({}, item));
+            sem.courses = [];
+            saveState();
+            renderStep2();
+            showToast(`Semester ${sem.num} dikosongkan.`, "Urungkan", () => {
+              sem.courses = backup;
+              saveState();
+              renderStep2();
+            });
+          },
+        });
+      }
+      document.getElementById("btn-clear-semester-top").addEventListener("click", requestClearSemester);
+      document.getElementById("btn-clear-semester").addEventListener("click", requestClearSemester);
+      document.getElementById("btn-back-to-step1").addEventListener("click", () => goToStep(1));
+      document.getElementById("btn-calculate-now").addEventListener("click", (e) => {
+        if (getTotalValidCoursesAll() === 0) {
+          const btn = e.currentTarget;
+          btn.classList.remove("shake");
+          void btn.offsetWidth;
+          btn.classList.add("shake");
+          showToast("Isi minimal 1 mata kuliah terlebih dahulu ya!");
+          return;
+        }
+        dashView = state.mode === "multi" ? "overview" : "sem-0";
+        goToStep(3);
+      });
+
+      /* =====================================================================
+         STEP 3: HASIL SIMULASI
+         ===================================================================== */
+      function renderStep3() {
+        const sw = document.getElementById("dash-switcher");
+        const showSw = state.mode === "multi" || state.semesters.length > 1 || state.priorEnabled;
+        sw.classList.toggle("hidden", !showSw);
+        if (showSw) {
+          sw.innerHTML = "";
+          state.semesters.forEach((s, idx) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "sel-pill" + (dashView === `sem-${idx}` ? " selected" : "");
+            b.textContent = `Sem ${s.num}`;
+            b.addEventListener("click", () => { dashView = `sem-${idx}`; renderStep3(); });
+            sw.appendChild(b);
+          });
+          const ov = document.createElement("button");
+          ov.type = "button";
+          ov.className = "sel-pill" + (dashView === "overview" ? " selected" : "");
+          ov.textContent = "📊 Ringkasan IPK";
+          ov.addEventListener("click", () => { dashView = "overview"; renderStep3(); });
+          sw.appendChild(ov);
+        } else {
+          dashView = "sem-0";
+        }
+
+        const isOverview = dashView === "overview";
+        const idx = Math.min(state.semesters.length - 1, parseInt(dashView.replace("sem-", ""), 10) || 0);
+        const sem = state.semesters[idx];
+        const cum = calcCumulativeStats();
+        const stats = isOverview ? cum : calcSemesterStats(sem);
+
+        document.getElementById("res-kicker").textContent = isOverview ? "IPK Kumulatif" : `IP Semester ${sem.num}`;
+        animateBigIp(stats.ip);
+        document.getElementById("res-sks").textContent = isOverview ? `${stats.totalSks} SKS` : `${stats.totalSks} / ${sem.targetSks}`;
+        document.getElementById("res-mk").textContent = stats.count;
+        document.getElementById("res-mutu").textContent = stats.totalMutu.toFixed(2);
+        document.getElementById("res-ipk-val").textContent = cum.ip.toFixed(2);
+
+        // Mood Bubi & Card Color
+        const hero = document.getElementById("hero-result-card");
+        const bubiBox = document.getElementById("bubi-step3");
+        const bubiMsg = document.getElementById("bubi-step3-msg");
+        let mood = "empty";
+        if (stats.totalSks === 0) {
+          mood = "empty";
+          hero.style.background = "var(--white)";
+          bubiMsg.textContent = "Tambahkan matkul dulu biar aku bisa hitung IP kamu!";
+        } else if (stats.ip >= 3.5) {
+          mood = "great";
+          hero.style.background = "var(--mint)";
+          bubiMsg.textContent = `WOOHOO! ${stats.ip.toFixed(2)}! Keren banget, pertahankan prestasimu! 🎉`;
+        } else if (stats.ip >= 3.0) {
+          mood = "good";
+          hero.style.background = "#7DD3FC";
+          bubiMsg.textContent = "Bagus banget! Sedikit lagi bisa tembus zona 3.50 ke atas!";
+        } else if (stats.ip >= 2.0) {
+          mood = "mid";
+          hero.style.background = "var(--yellow)";
+          bubiMsg.textContent = "Masih aman dan bisa dikejar! Yuk cek target nilai di samping.";
+        } else {
+          mood = "low";
+          hero.style.background = "var(--coral)";
+          bubiMsg.textContent = "Semangat comeback! Masih banyak kesempatan untuk memperbaiki nilai.";
+        }
+        bubiBox.className = "bubi-box mood-" + mood;
+        bubiBox.querySelector('[data-bubi-mount="step3"]').innerHTML = buildBubiSvg(mood);
+        if (mood === "great" && lastMood !== "great") launchConfetti();
+        lastMood = mood;
+
+        // Target Tip
+        document.getElementById("dash-target-input").value = Number(state.targetIp).toFixed(2);
+        const goal = Math.max(0, Math.min(4, parseFloat(state.targetIp) || 3.5));
+        const tipEl = document.getElementById("target-tip-text");
+        if (stats.totalSks === 0) {
+          tipEl.textContent = "Belum ada SKS terhitung.";
+        } else {
+          const diffMutu = goal * stats.totalSks - stats.totalMutu;
+          if (diffMutu <= 0.005) {
+            tipEl.textContent = `✅ Target ${goal.toFixed(2)} tercapai! Surplus +${Math.abs(diffMutu).toFixed(2)} mutu.`;
+          } else {
+            const diffBtoA = Math.max(0.25, (state.weights["A"] ?? 4) - (state.weights["B"] ?? 3));
+            const sksNeeded = Math.ceil(diffMutu / diffBtoA);
+            tipEl.textContent = `Butuh tambahan +${diffMutu.toFixed(2)} mutu lagi — kira-kira naikkan ${sksNeeded} SKS dari B ke A.`;
+          }
+        }
+
+        // Bar Chart Sebaran Nilai
+        const barChart = document.getElementById("dash-bar-chart");
+        const maxCount = Math.max(1, ...GRADES.map((g) => stats.dist[g]));
+        barChart.innerHTML = "";
+        GRADES.forEach((g) => {
+          const cnt = stats.dist[g];
+          const pct = stats.count > 0 ? Math.round((cnt / stats.count) * 100) : 0;
+          const col = document.createElement("div");
+          col.className = "bar-col";
+          col.innerHTML = `
+            <span class="bar-num">${cnt}</span>
+            <div class="bar-rect" style="background:${GRADE_COLORS[g]}; height:${cnt === 0 ? 6 : Math.max(16, Math.round((cnt / maxCount) * 135))}px;"></div>
+            <span class="bar-lbl">${g}</span>
+          `;
+          const showTip = () => {
+            document.getElementById("dash-chart-tip").textContent =
+              `Nilai ${g}: ${cnt} matkul (${pct}%) • ${stats.distSks[g]} SKS`;
+          };
+          col.addEventListener("mouseenter", showTip);
+          col.addEventListener("click", showTip);
+          barChart.appendChild(col);
+        });
+
+        // Trend Card (tampil bila >1 semester terisi atau ada IPK sebelumnya)
+        const filledCount = state.semesters.filter((s) => calcSemesterStats(s).count > 0).length;
+        const showTrend = filledCount > 1 || (state.priorEnabled && Number(state.priorSks) > 0);
+        document.getElementById("dash-trend-card").classList.toggle("hidden", !showTrend);
+        if (showTrend) renderTrendChart();
+
+        // Receipt
+        const recSub = document.getElementById("receipt-subtitle");
+        const recTbody = document.getElementById("receipt-tbody");
+        const recTfoot = document.getElementById("receipt-tfoot");
+        const recFormula = document.getElementById("receipt-formula");
+        if (isOverview) {
+          recSub.textContent = "RINGKASAN IPK KUMULATIF";
+          let rows = "";
+          if (state.priorEnabled && Number(state.priorSks) > 0) {
+            const pMutu = Number(state.priorSks) * Number(state.priorGpa);
+            rows += `<tr><td>IPK Sebelumnya</td><td class="c">${state.priorSks}</td><td class="c">—</td><td class="r">${Number(state.priorGpa).toFixed(2)}</td><td class="r">${pMutu.toFixed(2)}</td></tr>`;
+          }
+          state.semesters.forEach((s) => {
+            const st = calcSemesterStats(s);
+            rows += `<tr><td>Semester ${s.num}</td><td class="c">${st.totalSks}</td><td class="c">${st.count} MK</td><td class="r">${st.ip.toFixed(2)}</td><td class="r">${st.totalMutu.toFixed(2)}</td></tr>`;
+          });
+          recTbody.innerHTML = rows;
+          recTfoot.innerHTML = `<tr><td style="border-top:1.5px dashed #1E1B2E;"><strong>TOTAL</strong></td><td class="c" style="border-top:1.5px dashed #1E1B2E;"><strong>${stats.totalSks}</strong></td><td class="c" style="border-top:1.5px dashed #1E1B2E;"><strong>${stats.count} MK</strong></td><td class="r" style="border-top:1.5px dashed #1E1B2E;">—</td><td class="r" style="border-top:1.5px dashed #1E1B2E;"><strong>${stats.totalMutu.toFixed(2)}</strong></td></tr>`;
+          recFormula.textContent = `IPK = ${stats.totalMutu.toFixed(2)} ÷ ${stats.totalSks} = ${stats.ip.toFixed(2)}`;
+        } else {
+          recSub.textContent = `SEMESTER ${sem.num} • SIMULASI UMUM`;
+          recTbody.innerHTML = sem.courses.map((c) => {
+            const w = Number(state.weights[c.grade] ?? 0);
+            const m = (parseInt(c.sks, 10) || 0) * w;
+            return `<tr><td>${escapeHtml(c.name)}</td><td class="c">${c.sks}</td><td class="c">${c.grade}</td><td class="r">${w.toFixed(2)}</td><td class="r">${m.toFixed(2)}</td></tr>`;
+          }).join("");
+          recTfoot.innerHTML = `<tr><td style="border-top:1.5px dashed #1E1B2E;"><strong>TOTAL</strong></td><td class="c" style="border-top:1.5px dashed #1E1B2E;"><strong>${stats.totalSks}</strong></td><td colspan="2" style="border-top:1.5px dashed #1E1B2E;"></td><td class="r" style="border-top:1.5px dashed #1E1B2E;"><strong>${stats.totalMutu.toFixed(2)}</strong></td></tr>`;
+          recFormula.textContent = stats.totalSks > 0
+            ? `IP = ${stats.totalMutu.toFixed(2)} ÷ ${stats.totalSks} = ${stats.ip.toFixed(2)}`
+            : "IP = 0.00 ÷ 0 = 0.00";
+        }
+      }
+
+      function animateBigIp(targetIp) {
+        if (animFrameIp) cancelAnimationFrame(animFrameIp);
+        const start = displayedIp;
+        const t0 = performance.now();
+        const el = document.getElementById("res-big-ip");
+        function tick(now) {
+          const p = Math.min(1, (now - t0) / 360);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = (start + (targetIp - start) * eased).toFixed(2);
+          if (p < 1) animFrameIp = requestAnimationFrame(tick);
+          else { displayedIp = targetIp; el.textContent = targetIp.toFixed(2); }
+        }
+        animFrameIp = requestAnimationFrame(tick);
+      }
+
+      function renderTrendChart() {
+        const tbody = document.getElementById("overview-tbody");
+        tbody.innerHTML = "";
+        const points = [];
+        let runSks = state.priorEnabled ? (parseInt(state.priorSks, 10) || 0) : 0;
+        let runMutu = state.priorEnabled ? runSks * (parseFloat(state.priorGpa) || 0) : 0;
+        if (state.priorEnabled && runSks > 0) {
+          points.push({ label: "Lalu", ips: Number(state.priorGpa), ipk: Number(state.priorGpa) });
+        }
+
+        state.semesters.forEach((s, idx) => {
+          const st = calcSemesterStats(s);
+          runSks += st.totalSks;
+          runMutu += st.totalMutu;
+          points.push({ label: `S${s.num}`, ips: st.ip, ipk: runSks > 0 ? runMutu / runSks : 0 });
+
+          const tr = document.createElement("tr");
+          tr.className = "clickable";
+          tr.innerHTML = `<td>Sem ${s.num}</td><td>${st.count}</td><td>${st.totalSks}</td><td>${st.totalMutu.toFixed(2)}</td><td>${st.ip.toFixed(2)}</td>`;
+          tr.addEventListener("click", () => { dashView = `sem-${idx}`; renderStep3(); });
+          tbody.appendChild(tr);
+        });
+
+        const w = 460, h = 180, padL = 34, padR = 20, padT = 18, padB = 30;
+        const plotW = w - padL - padR, plotH = h - padT - padB;
+        const stepX = points.length > 1 ? plotW / (points.length - 1) : plotW / 2;
+        const yFor = (v) => padT + plotH - (Math.max(0, Math.min(4, v)) / 4) * plotH;
+
+        const ipsPts = points.map((p, i) => `${padL + (points.length > 1 ? i * stepX : plotW / 2)},${yFor(p.ips)}`).join(" ");
+        const ipkPts = points.map((p, i) => `${padL + (points.length > 1 ? i * stepX : plotW / 2)},${yFor(p.ipk)}`).join(" ");
+
+        let grid = "";
+        [0, 1, 2, 3, 4].forEach((v) => {
+          const y = yFor(v);
+          grid += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#DDD5C0" stroke-dasharray="4 4"/>`;
+          grid += `<text x="6" y="${y + 4}" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#1E1B2E">${v}</text>`;
+        });
+
+        let dots = "";
+        points.forEach((p, i) => {
+          const x = padL + (points.length > 1 ? i * stepX : plotW / 2);
+          dots += `<circle cx="${x}" cy="${yFor(p.ips)}" r="6" fill="#4D96FF" stroke="#1E1B2E" stroke-width="2.5"/>`;
+          dots += `<circle cx="${x}" cy="${yFor(p.ipk)}" r="4.5" fill="#FFD93D" stroke="#1E1B2E" stroke-width="2"/>`;
+          dots += `<text x="${x}" y="${h - 8}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#1E1B2E">${p.label}</text>`;
+        });
+
+        document.getElementById("trend-svg-wrap").innerHTML = `
+          <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;">
+            ${grid}
+            <polyline fill="none" stroke="#4D96FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${ipsPts}"/>
+            <polyline fill="none" stroke="#FFD93D" stroke-width="3" stroke-dasharray="6 4" points="${ipkPts}"/>
+            ${dots}
+          </svg>
+        `;
+      }
+
+      document.querySelectorAll("[data-target]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-target]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.targetIp = parseFloat(btn.dataset.target);
+          saveState();
+          renderStep3();
+        });
+      });
+      document.getElementById("dash-target-input").addEventListener("input", (e) => {
+        state.targetIp = Math.max(0, Math.min(4, parseFloat(e.target.value) || 0));
+        saveState();
+        renderStep3();
+      });
+
+      document.getElementById("dash-btn-edit").addEventListener("click", () => goToStep(2));
+      document.getElementById("dash-btn-new-sim").addEventListener("click", () => goToStep(1));
+      document.getElementById("dash-btn-print").addEventListener("click", () => window.print());
+      document.getElementById("dash-btn-copy").addEventListener("click", () => {
+        const cum = calcCumulativeStats();
+        const lines = ["=== RINGKASAN SIMULASI IP & IPK (UMUM) ==="];
+        state.semesters.forEach((s) => {
+          const st = calcSemesterStats(s);
+          lines.push(`Semester ${s.num}: IP ${st.ip.toFixed(2)} (${st.totalSks} SKS, ${st.count} Matkul)`);
+        });
+        lines.push(`IPK Kumulatif: ${cum.ip.toFixed(2)} (${cum.totalSks} SKS Total)`);
+        copyToClipboard(lines.join("\n"));
+      });
+
+      /* =====================================================================
+         MODAL PENGATURAN BOBOT & RESET SEMUA DATA
+         ===================================================================== */
+      const weightsModal = document.getElementById("weights-modal");
+      function renderModalWeights() {
+        const grid = document.getElementById("modal-weights-grid");
+        grid.innerHTML = "";
+        GRADES.forEach((g) => {
+          const item = document.createElement("div");
+          item.className = "weight-item";
+          item.innerHTML = `<span class="weight-tag" style="background:${GRADE_COLORS[g]};">${g}</span>`;
+          const inp = document.createElement("input");
+          inp.type = "number";
+          inp.className = "weight-input";
+          inp.min = "0";
+          inp.max = "4";
+          inp.step = "0.05";
+          inp.value = Number(state.weights[g]).toFixed(2);
+          inp.addEventListener("input", () => {
+            const v = parseFloat(inp.value);
+            state.weights[g] = isNaN(v) ? 0 : Math.max(0, Math.min(4, v));
+            saveState();
+            updateFooterWeightsText();
+            if (currentStep === 2) renderStep2();
+            if (currentStep === 3) renderStep3();
+          });
+          item.appendChild(inp);
+          grid.appendChild(item);
+        });
+      }
+
+      document.querySelectorAll("[data-open-weights]").forEach((b) => {
+        b.addEventListener("click", () => { renderModalWeights(); weightsModal.classList.add("open"); });
+      });
+      const closeWeights = () => weightsModal.classList.remove("open");
+      document.getElementById("btn-close-weights").addEventListener("click", closeWeights);
+      document.getElementById("btn-done-weights").addEventListener("click", closeWeights);
+
+      function applyPreset(obj) {
+        state.weights = Object.assign({}, obj);
+        saveState();
+        renderModalWeights();
+        updateFooterWeightsText();
+        if (currentStep === 2) renderStep2();
+        if (currentStep === 3) renderStep3();
+      }
+      document.getElementById("preset-plus").addEventListener("click", () => applyPreset(DEFAULT_WEIGHTS));
+      document.getElementById("preset-noplus").addEventListener("click", () => applyPreset(NO_PLUS_WEIGHTS));
+      document.getElementById("preset-default").addEventListener("click", () => applyPreset(DEFAULT_WEIGHTS));
+
+      document.querySelectorAll("[data-open-reset-all]").forEach((b) => {
+        b.addEventListener("click", () => {
+          openConfirm({
+            icon: "🔄",
+            title: "Reset Semua Data?",
+            desc: "Semua semester, daftar mata kuliah, dan pengaturan simulasi akan dihapus bersih.",
+            okLabel: "Ya, Reset Semua",
+            onOk: () => {
+              clearSavedState();
+              state = makeFreshState();
+              activeSemIdx = 0;
+              dashView = "sem-0";
+              document.getElementById("resume-banner").classList.add("hidden");
+              updateFooterWeightsText();
+              goToStep(1);
+              showToast("Semua data berhasil direset. Mulai kosong!");
+            },
+          });
+        });
+      });
+
+      /* =====================================================================
+         INISIALISASI
+         ===================================================================== */
+      purgeOldKeys();
+      const saved = loadSavedState();
+      if (saved) {
+        state = Object.assign(makeFreshState(), saved);
+        syncNextCourseId();
+        const totalMk = getTotalValidCoursesAll();
+        if (totalMk > 0) {
+          const banner = document.getElementById("resume-banner");
+          document.getElementById("resume-banner-text").textContent =
+            `Ada simulasi tersimpan (${totalMk} matkul • Mulai Semester ${state.startSem})`;
+          banner.classList.remove("hidden");
+
+          document.getElementById("btn-resume-go").addEventListener("click", () => {
+            dashView = state.mode === "multi" ? "overview" : "sem-0";
+            goToStep(3);
+          });
+          document.getElementById("btn-resume-fresh").addEventListener("click", () => {
+            clearSavedState();
+            state = makeFreshState();
+            activeSemIdx = 0;
+            banner.classList.add("hidden");
+            renderStep1();
+            showToast("Memulai simulasi baru yang kosong!");
+          });
+        }
+      }
+
+      updateFooterWeightsText();
+      goToStep(1);
+    })();
+  </script>
+</body>
+</html>
